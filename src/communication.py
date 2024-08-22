@@ -5,6 +5,7 @@ import json
 import ssl
 import paho.mqtt.client as mqtt
 import logging #nices Feedback
+import time
 
 
 
@@ -103,3 +104,69 @@ class Communication:
             import traceback
             traceback.print_exc()
             raise
+
+    def ready_msg(self):
+        ready = {
+                    "from": "client",
+                    "type": "ready"
+                }
+        self.send_message('explorer/217', ready)
+        time.sleep(3)
+
+    def set_test_planet(self):
+        testplanet ={
+                        "from": "client",
+                        "type": "testPlanet",
+                        "payload": {
+                                    "planetName": "Conway" #Testplanetename einfügen
+                                }
+                    }
+        self.send_message('explorer/217', testplanet)
+
+    def path_select(self, Xs, Ys, Ds): #Variablen von Odo bekommen--> Absprache !
+        selectedPath ={
+                             "from": "client",
+                             "type": "pathSelect",
+                             "payload": {
+                                        "startX": Xs,
+                                        "startY": Ys,
+                                        "startDirection": Ds
+                                        }
+                        }
+        self.send_message('explorer/217', selectedPath)
+
+    def target_reached(self):
+        target_reached ={
+                            "from": "client",
+                            "type": "targetReached",
+                            "payload": {
+                                        "message": "Target reached !"
+                                       }
+                        }
+        self.send_message('explorer/217', target_reached)
+
+    def exploration_completed(self):
+        complete = {
+            "from": "client",
+            "type": "explorationCompleted",
+            "payload": {
+                "message": "Exploration complete !"
+            }
+        }
+        self.send_message('planet/' + self.planet_name + '/217', complete)
+
+    def current_path(self, Xs, Ys, Ds, Xe, Ye, De, info):
+        path = {
+                            "from": "client",
+                            "type": "path",
+                            "payload": {
+                                        "startX": Xs,
+                                        "startY": Ys,
+                                        "startDirection": Ds,
+                                        "endX": Xe,
+                                        "endY": Ye,
+                                        "endDirection": De,
+                                        "pathStatus": info      #info = free | blocked
+                                        }
+                }
+        self.send_message('planet/'+self.planet_name+'/217', path)
