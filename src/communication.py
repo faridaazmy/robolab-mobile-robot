@@ -3,6 +3,9 @@
 # Attention: Do not import the ev3dev.ev3 module in this file
 import json
 import ssl
+import paho.mqtt.client as mqtt
+import logging #nices Feedback
+
 
 
 class Communication:
@@ -23,9 +26,12 @@ class Communication:
         self.client = mqtt_client
         self.client.tls_set(tls_version=ssl.PROTOCOL_TLS)
         self.client.on_message = self.safe_on_message_handler
-        # Add your client setup here
 
-        self.logger = logger
+        #client setup
+        self.logger = logger        #tryen, obs Feedback gibt
+        self.client.eable_logger()
+        self.client = mqtt.Client(clean_session=True,reconnect_on_failure=True)
+        self.client.username_pw_set(password="lerMKa4a64", username='flwu047e')
 
     # DO NOT EDIT THE METHOD SIGNATURE
     def on_message(self, client, data, message):
