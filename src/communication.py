@@ -29,7 +29,7 @@ class Communication:
 
         #client setup
         self.logger = logger        #tryen, obs Feedback gibt
-        self.client.eable_logger()
+        self.client.enable_logger()
         self.client = mqtt.Client(clean_session=True,reconnect_on_failure=True)
         self.client.username_pw_set(password="lerMKa4a64", username='217')
 
@@ -55,10 +55,10 @@ class Communication:
     def connect_to_server(self):
             URL = 'mothership.inf.tu-dresden.de'
             port = 8883
-            self.client.connect(host=URL,port=port)
+            self.client.connect(host=URL, port=port)
             self.client.subscribe(topic='explorer/217', qos=2)
             self.client.loop_start()
-
+            self.ready_msg()
     def disconnect_from_server(self):
         self.client.loop_stop()
         self.client.disconnect()
@@ -82,7 +82,8 @@ class Communication:
         self.logger.debug(json.dumps(message, indent=2))
 
         # YOUR CODE FOLLOWS (remove pass, please!)
-        pass
+        msg = json.dumps(message)
+        self.client.publish(topic, msg, 2)
 
     # DO NOT EDIT THE METHOD SIGNATURE OR BODY
     #
