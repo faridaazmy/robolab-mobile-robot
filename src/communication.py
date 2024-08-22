@@ -31,7 +31,12 @@ class Communication:
         self.logger = logger        #tryen, obs Feedback gibt
         self.client.eable_logger()
         self.client = mqtt.Client(clean_session=True,reconnect_on_failure=True)
-        self.client.username_pw_set(password="lerMKa4a64", username='flwu047e')
+        self.client.username_pw_set(password="lerMKa4a64", username='217')
+
+        ##Callback Funktionen
+
+        self.client.on_message = self.on_message()
+        self.client.on_connect = self.on_connect()
 
     # DO NOT EDIT THE METHOD SIGNATURE
     def on_message(self, client, data, message):
@@ -46,7 +51,21 @@ class Communication:
         self.logger.debug(json.dumps(payload, indent=2))
 
         # YOUR CODE FOLLOWS (remove pass, please!)
-        pass
+
+    def connect_to_server(self):
+            URL = 'mothership.inf.tu-dresden.de'
+            port = 8883
+            self.client.connect(host=URL,port=port)
+            self.client.subscribe(topic='explorer/217', qos=2)
+            self.client.loop_start()
+
+    def disconnect_from_server(self):
+        self.client.loop_stop()
+        self.client.disconnect()
+        print(" Verbindung beendet! :( ")
+
+    def on_connect(self,rc):    #Spielfunktion
+        print("Verbindung zum Server hergestellt! :D" + str(rc))
 
     # DO NOT EDIT THE METHOD SIGNATURE
     #
