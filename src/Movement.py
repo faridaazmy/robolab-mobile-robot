@@ -82,3 +82,34 @@ class Movement:
             print(self.calibrations)
 
         return self.calibrations
+
+    def follow_line(self):
+        kp = 0.3
+        ki = 0.02
+        kd = 0.1
+        offset = 50
+        tp = 25
+        integral = 0
+        LastError = 0
+
+
+        while True:
+
+            if self.button.any():
+                break
+
+            LightValue = self.color_sensor.reflected_light_intensity
+            error = LightValue - offset
+            integral = integral + error
+            derivate = error - LastError
+
+            Turn = (kp * error) + (ki * integral) + (kd * derivate)
+
+            MotorSpeedLeft = tp + Turn
+            MotorSpeedRight =tp - Turn
+
+            self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
+            self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
+
+            LastError = error
+
