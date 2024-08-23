@@ -29,6 +29,9 @@ class Movement:
         self.gyro = ev3.GyroSensor("in2")
         self.gyro.mode = 'GYRO-ANG'
 
+        #Daten along the way
+        self.calibrations = {}
+
     def start(self):
         print("Start")
         while True:
@@ -42,8 +45,40 @@ class Movement:
             self.motor_left.run_direct(duty_cycle_sp=Speed_l)
             self.motor_right.run_direct(duty_cycle_sp=Speed_r)
 
-            self.detect_color()
+            #self.detect_color()
 
     def detect_color(self):
         detected_color = self.color_sensor.value()
         print(detected_color)
+
+    def get_colors(self):
+
+        colors = ["schwarz", "blau", "rot"]
+
+        for color in colors:
+            input(f"Platziere Sensor über {color} und drücke Enter ...")
+            color_measurements = []
+
+            for _ in range(3):
+                input("Drücke Enter um die Messung zu starten ...")
+
+                # Sensor auf RGB-RAW-Modus umschalten
+                self.color_sensor.mode = "RGB-RAW"
+                time.sleep(0.1)
+
+                # Messung durchführen
+                measurement = self.color_sensor.raw
+                color_measurements.append(measurement)
+
+            # Durchschnitt der Messwerte berechnen
+            averaged_measurement = tuple(
+                sum(measurement[i] for measurement in color_measurements) // len(color_measurements)
+                for i in range(3)
+            )
+
+            self.calibrations[color] = averaged_measurement
+
+            print(f"Kalibrierung für die Farbe {color} abgeschlossen: {averaged_measurement}")
+            print(self.calibrations)
+
+        return self.calibrations

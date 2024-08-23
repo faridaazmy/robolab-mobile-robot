@@ -46,7 +46,8 @@ def run():
         #Init Movement
         move = Movement()
 
-        move.start()
+        #move.start()
+        move.get_colors()
 
 # DO NOT EDIT
 def signal_handler(sig=None, frame=None, raise_interrupt=True):
