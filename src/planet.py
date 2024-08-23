@@ -126,21 +126,6 @@ class Planet:
 
         #aendern? --> [Node, OutgoingPaths]
         return self.paths                           #gibt Dictionary mit allen Pfaden zurueck
-    
-    #Erzeugen einer Adjazenzmatrix fuer den shortest Path --> ueberarbeiten
-    def create_adjacent(self, adjacent_1: Node, adjacent_2: Node):
-        discovered_paths = {adjacent_1:adjacent_2}
-        adjacent_matrix = []
-
-        while True:
-            for discovered in discovered_paths:
-                if adjacent_1 not in self.paths.keys() and adjacent_2 not in self.paths.keys():
-                    #Knoten nicht enthalten/noch nicht entdeckt
-                    pass
-                elif adjacent_1 in self.paths.keys() and adjacent_2 in self.paths.keys():
-                    #Knoten bereits entdeckt und in paths{} aufgenommen
-                    distance = self.paths.value(adjacent_1, adjacent_2)             #Distance = Weight (Value aus dem paths-dictionary)
-                    adjacent_matrix.append([distance])
                 
 
     # DO NOT EDIT THE METHOD SIGNATURE
