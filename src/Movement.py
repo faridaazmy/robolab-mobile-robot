@@ -84,32 +84,47 @@ class Movement:
         return self.calibrations
 
     def follow_line(self):
-        kp = 0.3
-        ki = 0.02
-        kd = 0.1
-        offset = 50
-        tp = 25
+
+        kp = 0.35                    #wie Roboter auf Fehler reagiert
+        ki = 0.001                  #Eleminiert kleine Fehler
+        kd = 1                      #dämpft Schwingungen
+        offset = 35                 #korrektur der Lichtintensität, quasi Sollwert
+        tp = 30                     #Basisgeschwindigkeit
         integral = 0
         LastError = 0
-
+        integral_limit = 50       #Damit Integral nicht explodiert
+        MotorSpeedMax = 100
+        print("Start in 5Sek")
+        time.sleep(5)
 
         while True:
 
             if self.button.any():
                 break
 
-            LightValue = self.color_sensor.reflected_light_intensity
+            LightValue = self.color_sensor.reflected_light_intensity                    #0-100
             error = LightValue - offset
             integral = integral + error
+
+            #Limit, da Integral sonst zu hoch dreht
+            integral = max(min(integral, integral_limit), -integral_limit)
+
             derivate = error - LastError
 
             Turn = (kp * error) + (ki * integral) + (kd * derivate)
 
-            MotorSpeedLeft = tp + Turn
-            MotorSpeedRight =tp - Turn
+            speedLeft = tp + Turn
+            speedRight= tp - Turn
+
+            MotorSpeedLeft = max(min(speedLeft, MotorSpeedMax), -MotorSpeedMax)
+            MotorSpeedRight = max(min(speedRight, MotorSpeedMax), -MotorSpeedMax)
 
             self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
             self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
 
+            print("Integral:   " + str(integral) + "Turn:   " + str(Turn) + "Speed:  " + "Rechts   " + str(speedRight) + "   Links   " + str(speedLeft))
             LastError = error
 
+    def ceck_for_Vertex(self):
+        self.color_sensor.mode = "RGB-RAW"
+        currentColor = self.color_sensor.raw
