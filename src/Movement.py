@@ -47,10 +47,6 @@ class Movement:
 
             #self.detect_color()
 
-    def detect_color(self):
-        detected_color = self.color_sensor.value()
-        print(detected_color)
-
     def get_colors(self):
 
         colors = ["schwarz", "blau", "rot"]
@@ -83,11 +79,13 @@ class Movement:
 
         return self.calibrations
 
+
+
     def follow_line(self):
 
-        kp = 0.35                    #wie Roboter auf Fehler reagiert
+        kp = 0.25                    #wie Roboter auf Fehler reagiert
         ki = 0.001                  #Eleminiert kleine Fehler
-        kd = 1                      #dämpft Schwingungen
+        kd = 0.5                      #dämpft Schwingungen
         offset = 35                 #korrektur der Lichtintensität, quasi Sollwert
         tp = 30                     #Basisgeschwindigkeit
         integral = 0
@@ -97,6 +95,7 @@ class Movement:
         print("Start in 5Sek")
         time.sleep(5)
 
+        self.get_colors()
         while True:
 
             if self.button.any():
@@ -124,7 +123,29 @@ class Movement:
 
             print("Integral:   " + str(integral) + "Turn:   " + str(Turn) + "Speed:  " + "Rechts   " + str(speedRight) + "   Links   " + str(speedLeft))
             LastError = error
+            self.check_for_Vertex()
 
-    def ceck_for_Vertex(self):
+    def check_for_Vertex(self):
         self.color_sensor.mode = "RGB-RAW"
+        time.sleep(0.01)
+
         currentColor = self.color_sensor.raw
+        tolerance = 20
+
+        #Vergleich der aktuellen Farbwerte mit calibrierten Werten
+        if all(abs(currentColor[i] - self.calibrations['schwarz'][i]) <= tolerance for i in range(3)):
+            print("Schwarz")
+        elif all(abs(currentColor[i] - self.calibrations['blau'][i]) <= tolerance for i in range(3)):
+            print("Blau")
+            #ToDo Muss Knoten erkennen, anhalten, drehen und Pfade Scannen
+            self.motor_left.stop_action
+            self.motor_right.stop_action
+        elif all(abs(currentColor[i] - self.calibrations['rot'][i]) <= tolerance for i in range(3)):
+            print("Rot")
+            self.motor_left.stop_action
+            self.motor_right.stop_action
+        else:
+            print("Farbe nicht erkannt")
+
+        #ToDo Gyro ansteuern für Position
+        #ToDo InfaSensor für Meteritenerkennung, dann rückfahren und 180° Drehung
