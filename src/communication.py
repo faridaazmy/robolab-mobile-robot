@@ -6,6 +6,7 @@ import ssl
 import paho.mqtt.client as mqtt
 import logging #nices Feedback
 import time
+import threading
 
 
 
@@ -25,6 +26,9 @@ class Communication:
         :param mqtt_client: paho.mqtt.client.Client
         :param logger: logging.Logger
         """
+
+
+
         # DO NOT CHANGE THE SETUP HERE
         self.client = mqtt_client
         self.client.tls_set(tls_version=ssl.PROTOCOL_TLS)
@@ -35,20 +39,24 @@ class Communication:
         self.client.enable_logger()
         self.client = mqtt.Client(clean_session=True, reconnect_on_failure=True)
         self.client.username_pw_set(username='217', password='lerMKa4a64')
-
+        self.client.tls_set(tls_version=ssl.PROTOCOL_TLS)
         ##Callback Funktionen
 
         self.client.on_message = self.on_message
         self.client.on_connect = self.on_connect
+
         self.planet_name = " "
         self.planet = []
         self.paths = []
         self.curr_selected_startDirection =0
+        self.currpath = []
         self.server_instructions = []
 
         self.MoveModulePtr = None  # Property to hold pointer Movement class
         self.PlantModulePtr = None  # Property to hold pointer Planet class
 
+    def listener(self):
+        pass
 
 
     # DO NOT EDIT THE METHOD SIGNATURE
@@ -72,8 +80,8 @@ class Communication:
                 self.planet = [planet_name, start_x, start_y, start_orientation]
 
                 self.client.subscribe('planet/'+ self.planet_name +'/217')
-                print(payload['type']+': Planetenname gesetzt zu : ' + self.planet[0] + "\n Startkoordinate X  : " + self.planet[1] +
-                  " \nStartkoordinate Y : " + self.planet[2] + "\nZiel:" + self.planet[3])
+                print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet[0]) + "\n Startkoordinate X  : " + str(self.planet[1]) +
+                  " \nStartkoordinate Y : " + str(self.planet[2]) + "\nZiel:" + str(self.planet[3]))
 
             elif payload['type'] == 'path' or payload['type'] == 'pathUnveiled':
                 """
@@ -92,20 +100,20 @@ class Communication:
                     }
                     }
                 """
-                start_x = payload['payload']['startX']
-                start_y = payload['payload']['startY']
-                start_direction = payload['payload']['startDirection']
-                end_x = payload['payload']['endX']
-                end_y = payload['payload']['endY']
-                end_direction = payload['payload']['endDirection']
-                path_status = payload['payload']['pathStatus']
-                path_weight = payload['payload']['pathWeight']
-                currpath = [start_x, start_y, start_direction, end_x, end_y, end_direction, path_status, path_weight]
-                self.paths.append(currpath)
+                self.start_x = payload['payload']['startX']
+                self.start_y = payload['payload']['startY']
+                self.start_direction = payload['payload']['startDirection']
+                self.end_x = payload['payload']['endX']
+                self.end_y = payload['payload']['endY']
+                self.end_direction = payload['payload']['endDirection']
+                self.path_status = payload['payload']['pathStatus']
+                self.path_weight = payload['payload']['pathWeight']
+                self.currpath = [self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight]
+                self.paths.append(self.currpath)
                 
-                print(payload['type'] +': Xs: ' + str(self.path[0]) + '\nYs' + str(self.path[1]) + '\nDs: ' + str(self.path[2])
-                      + '\nXe: ' + str(self.path[3]) + '\nYe: ' + str(self.path[4]) + '\nDe: ' + str(self.path[5])
-                      + '\nPfadstatus: ' + str(self.path[6]) + '\n Pfadgewicht: ' + str(self.path[7]))
+                print(payload['type'] +': Xs: ' + str(self.currpath[0]) + '\nYs' + str(self.currpath[1]) + '\nDs: ' + str(self.currpath[2])
+                      + '\nXe: ' + str(self.currpath[3]) + '\nYe: ' + str(self.currpath[4]) + '\nDe: ' + str(self.currpath[5])
+                      + '\nPfadstatus: ' + str(self.currpath[6]) + '\n Pfadgewicht: ' + str(self.currpath[7]))
 
             elif payload['type'] == 'pathSelect':
                 """
@@ -177,19 +185,20 @@ class Communication:
                 print(payload['type']+':jsonPayload : ' + message.payload.decode('utf-8'))
                 
     def connect_to_server(self):
-            print("On Connect Aufgerufen")
+            print("Connect_to_server")
             URL = 'mothership.inf.tu-dresden.de'
             port = 8883
-            self.client.connect(host='mothership.inf.tu-dresden.de', port=8883)
+            self.client.connect(host=URL, port=port)
             self.client.subscribe(topic='explorer/217', qos=2)
             self.client.loop_start()
+            print("Loop")
             self.ready_msg()
     def disconnect_from_server(self):
         self.client.loop_stop()
         self.client.disconnect()
         print(" Verbindung beendet! :( ")
 
-    def on_connect(self,rc):    #Spielfunktion
+    def on_connect(self, client, userdata, flags, rc):    #Spielfunktion
         print("connected")
         print("Verbindung zum Server hergestellt! :D" + str(rc))
 
@@ -282,18 +291,19 @@ class Communication:
         }
         self.send_message('planet/' + self.planet_name + '/217', complete)
 
-    def current_path(self, Xs, Ys, Ds, Xe, Ye, De, info):
+    def current_path(self):
+        #TODO: MIT self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight FLEXIBEL MACHEN
         path = {
                 "from": "client",
                 "type": "path",
                 "payload": {
-                            "startX": Xs,
-                            "startY": Ys,
-                            "startDirection": Ds,
-                            "endX": Xe,
-                            "endY": Ye,
-                            "endDirection": De,
-                            "pathStatus": info      #info = free | blocked
+                            "startX": 0,
+                            "startY": 0,
+                            "startDirection": 0,
+                            "endX": 0,
+                            "endY": 0,
+                            "endDirection": 0,
+                            "pathStatus": 'free'      #info = free | blocked
                             }
                 }
         self.send_message('planet/'+self.planet_name+'/217', path)

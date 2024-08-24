@@ -44,6 +44,7 @@ def run():
     print("App Started")
     Com = Communication(client, logger)
     Com.connect_to_server()
+    Com.current_path()
     """
     MoveModule = Movement
     MoveModule.ComModulePtr = Com
