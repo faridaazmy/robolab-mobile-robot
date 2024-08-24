@@ -178,12 +178,12 @@ class Movement:
         #Gyro in Nullstellung
         self.gyro.mode = 'GYRO-RATE'
         self.gyro.mode = 'GYRO-ANG'
-        angle = self.gyro.angle
+        start_angle = self.gyro.angle
 
         print("Starte 360° Drehung")
 
         #Drehung um 360°
-        while abs(self.gyro.angle - angle) < 360:
+        while abs(self.gyro.angle - start_angle) < 360:
             self.motor_left.run_direct(duty_cycle_sp=-20)
             self.motor_right.run_direct(duty_cycle_sp=20)
 
@@ -195,9 +195,12 @@ class Movement:
             #Toleranz für Schwarz
             tolerance = 20
             if all(abs(current_rgb_val[i] - self.calibrations['schwarz'][i]) <= tolerance for i in range(3)):
-                print(f"Pfad erkannt bei Winkel: {self.gyro.angle - angle}")
-                paths_on_vertex.append(self.gyro.angle - angle)
+                current_angle = self.gyro.angle - start_angle
+                right_angle = self.round_to_nearest_angle(current_angle)
 
+                if right_angle not in paths_on_vertex:
+                    paths_on_vertex.append(right_angle)
+                    print(f"Pfad erkannt bei Winkel: {right_angle}")
 
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
@@ -205,5 +208,12 @@ class Movement:
         print(paths_on_vertex)
 
 
-#ToDo Gyro ansteuern für Position
+    def round_to_nearest_angle(self, angle):
+        #rundet den Winkel auf die nächsten 0, 90, 180 oder 270 auf (360 ist 0)
+        possible_ways = [0, 90, 180, 270]
+        closest_angle = min(possible_ways, key=lambda x: abs(x - angle % 360))
+        return closest_angle
+
+
+#ToDo Turn_to implementieren bei zb. forced direktion 
 #ToDo InfaSensor für Meteritenerkennung, dann rückfahren und 180° Drehung
