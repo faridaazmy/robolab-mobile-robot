@@ -138,15 +138,56 @@ class Planet:
         # YOUR CODE FOLLOWS (remove pass, please!)
         #shortest path mit Dijkstra-Algorithmus
 
-        shortest_path = []
+        distances = {node: float('inf') for node in self.paths}     #Distanz von jedem Knoten auf unendlich setzen, außer start
+        distances[start] = 0
+        unvisited_nodes = list(self.path.keys())                    #noch nicht besichtigte Knoten (Anfangs alle)
 
-        if start == target:
-            return shortest_path
-        
-        if start not in self.paths:
+        previous_nodes = {}                                         #Dictionary für den kürzesten Weg zu einem Knoten
+
+        if start not in self.paths or target not in self.paths:
             return None
-        if target not in self.paths:
-            return None
+
+        while unvisited_nodes:
+            #Knoten mit kleinster Distanz wählen
+            current_node = min(unvisited_nodes, key = lambda node: distances[node])
+
+            #aktueller Knoten = Target:
+            if current_node == target:
+                path = []
+                while current_node in previous_nodes:
+                    pre_node = previous_nodes[current_node]         #holt Vorgängerknoten und richtung des aktuellen Knotens
+                    direction = previous_nodes[current_node]
+
+                    path.append((pre_node, direction))
+
+                    current_node = pre_node                         #current_node wird auf aktuellen Knoten gesetzt
+                return path[::-1]                                   #umkehren um vom Start zum Ziel zu führen
+            
+            unvisited_nodes.remove(current_node)                    #entfernt Knoten aus unvisited_nodes
+
+
+            #Nachbarn überprüfen
+            #Dictionary mit allen Pfaden die vom aktuellen Knoten ausgehen --> item() liefert Key-Wert-Tupel
+            # _ ist Richtung am Zielknoten
+            for direction, (neighbor, _, weight) in self.paths[current_node].items():
+                if neighbor in unvisited_nodes:
+                    #Neue Distanz zum Nachbarn
+                    new_distance = distances[current_node] + weight
+
+                    if new_distance < distances[neighbor]:
+                        distances[neighbor] = new_distance
+                        previous_nodes[neighbor] = (current_node, direction)
         
+        return None                                                 #wenn Zielknoten nicht erreicht wurde
+
+            
+
+            
+           
+            
+
+
+
+
         
             
