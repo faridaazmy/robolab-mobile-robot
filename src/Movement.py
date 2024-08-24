@@ -96,11 +96,12 @@ class Movement:
         time.sleep(5)
 
         self.get_colors()
+        input("Drücke Enter für Start")
         while True:
 
             if self.button.any():
                 break
-
+            #ToDo Geradeaus einbauen, nicht nur links und rechts
             LightValue = self.color_sensor.reflected_light_intensity                    #0-100
             error = LightValue - offset
             integral = integral + error
