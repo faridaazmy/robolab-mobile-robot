@@ -30,7 +30,7 @@ class Movement:
         self.gyro.mode = 'GYRO-ANG'
 
         #Daten along the way
-        self.calibrations = {}
+        self.calibrations = {}      #Farbkalibrierung
 
     def start(self):
         print("Start")
@@ -122,7 +122,7 @@ class Movement:
             self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
             self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
 
-            print("Integral:   " + str(integral) + "Turn:   " + str(Turn) + "Speed:  " + "Rechts   " + str(speedRight) + "   Links   " + str(speedLeft))
+            #print("Integral:   " + str(integral) + "Turn:   " + str(Turn) + "Speed:  " + "Rechts   " + str(speedRight) + "   Links   " + str(speedLeft))
             LastError = error
             self.check_for_Vertex()
 
@@ -138,15 +138,72 @@ class Movement:
             print("Schwarz")
         elif all(abs(currentColor[i] - self.calibrations['blau'][i]) <= tolerance for i in range(3)):
             print("Blau")
-            #ToDo Muss Knoten erkennen, anhalten, drehen und Pfade Scannen
-            self.motor_left.stop_action
-            self.motor_right.stop_action
+            self.stop_on_vertex()
         elif all(abs(currentColor[i] - self.calibrations['rot'][i]) <= tolerance for i in range(3)):
             print("Rot")
-            self.motor_left.stop_action
-            self.motor_right.stop_action
+            self.stop_on_vertex()
         else:
             print("Farbe nicht erkannt")
 
-        #ToDo Gyro ansteuern für Position
-        #ToDo InfaSensor für Meteritenerkennung, dann rückfahren und 180° Drehung
+
+
+
+    def stop_on_vertex(self):
+        print("entered stop on vertex")
+
+        self.motor_left.stop(stop_action="brake")
+        self.motor_right.stop(stop_action="brake")
+        time.sleep(3)
+
+        self.motor_right.reset()
+        self.motor_left.reset()
+
+        print("vorwärts")
+        self.motor_left.run_direct(duty_cycle_sp=15)
+        self.motor_right.run_direct(duty_cycle_sp=15)
+        time.sleep(1.5)
+
+        self.motor_left.stop(stop_action="brake")
+        self.motor_right.stop(stop_action="brake")
+        time.sleep(3)
+
+        self.search_for_paths()
+
+
+
+    def search_for_paths(self):
+        print("search for paths")
+        paths_on_vertex = []
+
+        #Gyro in Nullstellung
+        self.gyro.mode = 'GYRO-RATE'
+        self.gyro.mode = 'GYRO-ANG'
+        angle = self.gyro.angle
+
+        print("Starte 360° Drehung")
+
+        #Drehung um 360°
+        while abs(self.gyro.angle - angle) < 360:
+            self.motor_left.run_direct(duty_cycle_sp=-20)
+            self.motor_right.run_direct(duty_cycle_sp=20)
+
+            #Abgehende Pfade Checken
+            self.color_sensor.mode = "RGB-RAW"
+            time.sleep(0.01)
+            current_rgb_val = self.color_sensor.raw
+
+            #Toleranz für Schwarz
+            tolerance = 20
+            if all(abs(current_rgb_val[i] - self.calibrations['schwarz'][i]) <= tolerance for i in range(3)):
+                print(f"Pfad erkannt bei Winkel: {self.gyro.angle - angle}")
+                paths_on_vertex.append(self.gyro.angle - angle)
+
+
+        self.motor_left.stop(stop_action="brake")
+        self.motor_right.stop(stop_action="brake")
+
+        print(paths_on_vertex)
+
+
+#ToDo Gyro ansteuern für Position
+#ToDo InfaSensor für Meteritenerkennung, dann rückfahren und 180° Drehung

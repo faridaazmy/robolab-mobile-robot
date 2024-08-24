@@ -46,8 +46,6 @@ def run():
         #Init Movement
         move = Movement()
 
-        #move.start()
-        #move.get_colors()
         move.follow_line()
 
 # DO NOT EDIT
