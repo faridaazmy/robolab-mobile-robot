@@ -71,36 +71,30 @@ class Planet:
         """
 
         # YOUR CODE FOLLOWS (remove pass, please!)
-        self.start = start
-        self.target = target
-        self.weight = weight
 
         s_point = start
+        s_direction = start
         t_point = target
+        t_direction = target
 
-        if weight == -1:
-            #blockierter Pfad
-            #Falls Startpunkt und Targetpunkt schon enthalten sind --> pass
-            if s_point in self.paths.keys() and t_point in self.paths.keys():
+        #Bei nicht blockiertem Pfad:
+        if weight != -1:
+            #Falls Startpunkt und Targetpunkt schon enthalten sind wird gepassed
+            if s_point in self.paths and t_point in self.paths:
                 pass
 
-            #Falls Startpunkt und Targetpunkt nicht enthalten --> fuegt Punkte mit Richtung und Gewicht hinzu
-            if s_point not in self.paths.keys() and t_point not in self.paths.keys():
-                new_path = {[start][target]:weight}
-                self.paths.update(new_path)
+            #Falls Startpunkt nicht in self.paths
+            if s_point not in self.paths:
+                self.paths[s_point] = {}                                       #leeres Dictionary für Startpunkt
+            self.paths[s_point][s_direction] = (t_point, t_direction, weight)  #tripel aus Targetpunkt, Targetdirection und Gewicht
+
+            #Falls Targetpunkt nicht in self.paths
+            if t_point not in self.paths:
+                self.paths[t_point] = {}                                      #leeres Dictionary für Targetpunkt
+            self.paths[t_point][t_direction] = (s_point, s_direction, weight) #tripel aus Startpunkt, Startrichtung und Gewicht
+
+        #was bei blockiertem Pfad?
            
-        elif weight > 0:
-            #Falls Startpunkt und Targetpunkt schon enthalten sind --> pass
-            if s_point in self.paths.keys() and t_point in self.paths.keys():
-                pass
-
-            #Falls Startpunkt und Targetpunkt nicht enthalten --> fuegt Punkte mit Richtung und Gewicht hinzu
-            if s_point not in self.paths.keys() and t_point not in self.paths.keys():
-                new_path = {[start][target]:weight}
-                self.paths.update(new_path)
-
-
-
     # DO NOT EDIT THE METHOD SIGNATURE
     def get_paths(self) -> Dict[Node, OutgoingPaths]:
         """
@@ -125,7 +119,7 @@ class Planet:
         # YOUR CODE FOLLOWS (remove pass, please!)
 
         #aendern? --> [Node, OutgoingPaths]
-        return self.paths                           #gibt Dictionary mit allen Pfaden zurueck
+        return self.paths                    #gibt Dictionary mit allen Pfaden zurück
                 
 
     # DO NOT EDIT THE METHOD SIGNATURE
