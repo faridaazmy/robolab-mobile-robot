@@ -40,6 +40,14 @@ class Communication:
 
         self.client.on_message = self.on_message
         self.client.on_connect = self.on_connect
+        self.planet_name = " "
+        self.planet = []
+        self.paths = []
+        self.curr_selected_startDirection =0
+        self.server_instructions = []
+
+        self.MoveModulePtr = None  # Property to hold pointer Movement class
+        self.PlantModulePtr = None  # Property to hold pointer Planet class
 
 
 
@@ -55,9 +63,119 @@ class Communication:
         payload = json.loads(message.payload.decode('utf-8'))
         self.logger.debug(json.dumps(payload, indent=2))
 
+        if payload['from'] == 'server':
+            if payload['type'] == 'planet':
+                planet_name = payload['payload']['planetName']
+                start_x = payload['payload']['startX']
+                start_y = payload['payload']['startY']
+                start_orientation = payload['payload']['startOrientation']
+                self.planet = [planet_name, start_x, start_y, start_orientation]
 
+                self.client.subscribe('planet/'+ self.planet_name +'/217')
+                print(payload['type']+': Planetenname gesetzt zu : ' + self.planet[0] + "\n Startkoordinate X  : " + self.planet[1] +
+                  " \nStartkoordinate Y : " + self.planet[2] + "\nZiel:" + self.planet[3])
 
+            elif payload['type'] == 'path' or payload['type'] == 'pathUnveiled':
+                """
+                    {
+                    "from": "server",
+                    "type": "path",
+                    "payload": {
+                        "startX": <Xs>,
+                        "startY": <Ys>,
+                        "startDirection": <Ds>,
+                        "endX": <Xc>,
+                        "endY": <Yc>,
+                        "endDirection": <Dc>,
+                        "pathStatus": "free|blocked",
+                        "pathWeight": <weight>
+                    }
+                    }
+                """
+                start_x = payload['payload']['startX']
+                start_y = payload['payload']['startY']
+                start_direction = payload['payload']['startDirection']
+                end_x = payload['payload']['endX']
+                end_y = payload['payload']['endY']
+                end_direction = payload['payload']['endDirection']
+                path_status = payload['payload']['pathStatus']
+                path_weight = payload['payload']['pathWeight']
+                currpath = [start_x, start_y, start_direction, end_x, end_y, end_direction, path_status, path_weight]
+                self.paths.append(currpath)
+                
+                print(payload['type'] +': Xs: ' + str(self.path[0]) + '\nYs' + str(self.path[1]) + '\nDs: ' + str(self.path[2])
+                      + '\nXe: ' + str(self.path[3]) + '\nYe: ' + str(self.path[4]) + '\nDe: ' + str(self.path[5])
+                      + '\nPfadstatus: ' + str(self.path[6]) + '\n Pfadgewicht: ' + str(self.path[7]))
 
+            elif payload['type'] == 'pathSelect':
+                """
+                    {
+                        "from": "server",
+                        "type": "pathSelect",
+                        "payload": {
+                            "startDirection": <Dc>
+                        }
+                    }
+                """
+                From_Server_startDirection = payload['payload']['startDirection']
+                if From_Server_startDirection != self.curr_selected_startDirection:
+                   # Robot should change direction to From_Server_startDirection
+                   # self.MoveModulePtr.MoveInDirection(From_Server_startDirection)
+                    print (payload['type'] +': From_Server_startDirection != self.curr_selected_startDirection')
+
+            elif payload['type'] == 'target' :
+                """     
+                {
+                    "from": "server",
+                    "type": "target",
+                    "payload": {
+                        "targetX": <Xt>,
+                        "targetY": <Yt>
+                    }
+                }
+                """
+                targetX = payload['payload']['targetX']
+                targetY = payload['payload']['targetY']
+                currInstruction = [targetX, targetY]
+                self.server_instructions.append(currInstruction)
+
+                """
+                  Call planet method to the robot the order to travel to the specified coordinates using the shortest route , 
+                  provided that it can calculate these using its current map. If this is not possible, the destination is noted 
+                  and exploration continues normally until such a calculation is possible or the destination is reached. 
+                  If the destination is outside the explorable map, a success message can be sent to the mother ship after 
+                  successful planet exploration.
+                """
+                # self.PlantModulePtr.NotifyNewInstructionReceivedFromServer(currInstruction)
+                print(payload['type']+': targetX : ' + targetX + "\n targetY  : " + targetY)
+
+            elif payload['type'] == 'done':
+                """
+                {
+                        "from": "server",
+                        "type": "done",
+                        "payload": {
+                            "message": "<TEXT>"
+                        }
+                    }
+                """
+                message = payload['payload']['message']
+                print(payload['type']+': message : ' + message)
+
+        if payload['from'] == 'debug': 
+            if payload['type'] == 'error':
+                """
+                {
+                        "from": "server",
+                        "type": "done",
+                        "payload": {
+                            "message": "<TEXT>"
+                        }
+                    }
+                """
+                message = payload['payload']['message']
+                print(payload['type']+':jsonPayload : ' + message.payload.decode('utf-8'))
+                
     def connect_to_server(self):
             print("On Connect Aufgerufen")
             URL = 'mothership.inf.tu-dresden.de'
@@ -132,6 +250,7 @@ class Communication:
         self.send_message('explorer/217', testplanet)
 
     def path_select(self, Xs, Ys, Ds): #Variablen von Odo bekommen--> Absprache !
+        self.curr_selected_startDirection = Ds
         selectedPath ={
                              "from": "client",
                              "type": "pathSelect",
@@ -165,16 +284,16 @@ class Communication:
 
     def current_path(self, Xs, Ys, Ds, Xe, Ye, De, info):
         path = {
-                            "from": "client",
-                            "type": "path",
-                            "payload": {
-                                        "startX": Xs,
-                                        "startY": Ys,
-                                        "startDirection": Ds,
-                                        "endX": Xe,
-                                        "endY": Ye,
-                                        "endDirection": De,
-                                        "pathStatus": info      #info = free | blocked
-                                        }
+                "from": "client",
+                "type": "path",
+                "payload": {
+                            "startX": Xs,
+                            "startY": Ys,
+                            "startDirection": Ds,
+                            "endX": Xe,
+                            "endY": Ye,
+                            "endDirection": De,
+                            "pathStatus": info      #info = free | blocked
+                            }
                 }
         self.send_message('planet/'+self.planet_name+'/217', path)

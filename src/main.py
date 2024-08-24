@@ -41,10 +41,14 @@ def run():
     # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
 
-    print("Hello World!")
+    print("App Started")
     Com = Communication(client, logger)
     Com.connect_to_server()
-
+    """
+    MoveModule = Movement
+    MoveModule.ComModulePtr = Com
+    Com.MoveModulePtr =MoveModule
+    """
 # DO NOT EDIT
 def signal_handler(sig=None, frame=None, raise_interrupt=True):
     if client and client.is_connected():
