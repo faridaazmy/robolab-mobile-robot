@@ -73,7 +73,6 @@ class Planet:
         """
 
         # YOUR CODE FOLLOWS (remove pass, please!)
-
         #Falls Startpunkt und Targetpunkt schon enthalten sind wird gepassed
         if start in self.paths and target in self.paths:
             pass
@@ -89,8 +88,7 @@ class Planet:
         self.paths[target[0]][target[1]] = (start[0], start[1], weight)     #tripel aus Startpunkt, Startrichtung und Gewicht
 
         #was bei blockiertem Pfad?
-
-           
+ 
     # DO NOT EDIT THE METHOD SIGNATURE
     def get_paths(self) -> Dict[Node, OutgoingPaths]:
         """
@@ -115,8 +113,7 @@ class Planet:
         # YOUR CODE FOLLOWS (remove pass, please!)
 
         #aendern? --> [Node, OutgoingPaths]
-        return self.paths                    #gibt Dictionary mit allen Pfaden zurück
-                
+        print(self.paths)                   #gibt Dictionary mit allen Pfaden zurück     
 
     # DO NOT EDIT THE METHOD SIGNATURE
     def shortest_path(self, start: Node, target: Node) -> Optional[ShortestPath]:
@@ -134,29 +131,80 @@ class Planet:
         # YOUR CODE FOLLOWS (remove pass, please!)
         #shortest path mit Dijkstra-Algorithmus
 
-        shortest_path = None    #Variable um shortest_path zu sichern 
-        unvisited_nodes = []    #Liste mit Knoten die noch geprüft werden müssen
-        distances = {}          #Dictionary für Knoten und Gewicht des Pfades zu ihnen
+        if start not in self.paths or target not in self.paths:
+            return None
+
+        # Distanzen initialisieren
+        distances = {node: infinity for node in self.paths}
         distances[start] = 0
 
-        if start not in self.paths.keys() or target not in self.paths.keys():
-            pass
+        # Vorgänger für jeden Knoten
+        previous_nodes = {node: None for node in self.paths}
 
-        for node in self.path.keys():
-            distances[node] = infinity
+        unvisited_node = list(self.paths.keys())
 
-        #Knoten zu unvisited_nodes hinzufügen
-        for k in self.paths.keys():
-            if self.paths[start][k][2] != -1:                                     #falls Pfad nicht blockiert              
-                unvisited_nodes.append(self.paths[start][k][0])                   #Nachfolgerknoten zu unvisited hinzufügen
-                distances[self.paths[start][k][0]] = self.paths[start][k][2]      #Distanz aktualisieren (zum Nachfolger)
-                
+        while unvisited_node:
+            # Knoten mit der kleinsten Distanz 
+            current_node = min(unvisited_node, key=lambda node: distances[node])     
 
-        while unvisited_nodes:
-            for node in unvisited_nodes:
-                for k in self.paths.keys():
-                    if self.paths[node][k][2] != -1:
-                        new_distance = distances[node] + self.paths[node][k][2]   #Gewicht aktualisieren
+            #aktueller Knoten = Ziel
+            if current_node == target:
+                break
+            if distances[current_node] == infinity:
+                break
+            unvisited_node.remove(current_node)      
+
+            # Nachbarn des aktuellen Knotens prüfen
+            for direction, (neighbor, _, weight) in self.paths[current_node].items():
+                if weight == -1:  
+                    continue
+                #Distanz aktualisieren
+                new_distance = distances[current_node] + weight
+
+                if new_distance < distances[neighbor]:
+                    distances[neighbor] = new_distance
+                    previous_nodes[neighbor] = (current_node, direction)
+
+        # Wenn Ziel nicht erreicht gibt es keinen Pfad
+        if distances[target] == infinity:
+            return None
+
+        path = []
+        current_node = target
+
+        while current_node != start:
+            previous_node, direction = previous_nodes[current_node]
+            path.append((previous_node, direction))
+            current_node = previous_node
+
+        path.reverse()  # Umkehren um Pfad von Start zu Ziel zu erhalten
+        #return path
+        print(path)
+
+
+        #Funktion für Tiefensuche
+        #def dfs()
+
+        
+
+        
+                        
+                        
+        
+        
+            
+
+         
+
+    
+            
+        
+
+
+       
+       
+            
+        
         
 
             
