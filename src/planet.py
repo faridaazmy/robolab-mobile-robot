@@ -134,23 +134,29 @@ class Planet:
         # YOUR CODE FOLLOWS (remove pass, please!)
         #shortest path mit Dijkstra-Algorithmus
 
-        distance_from_start = {node: (0 if node == start else infinity)
-                               for node in unvisited_nodes}
-        previous_node = {node: None for node in unvisited_nodes}
         shortest_path = None    #Variable um shortest_path zu sichern 
         unvisited_nodes = []    #Liste mit Knoten die noch geprüft werden müssen
         distances = {}          #Dictionary für Knoten und Gewicht des Pfades zu ihnen
-
+        distances[start] = 0
 
         if start not in self.paths.keys() or target not in self.paths.keys():
             pass
 
         for node in self.path.keys():
             distances[node] = infinity
-            distances[start] = 0
+
+        #Knoten zu unvisited_nodes hinzufügen
+        for k in self.paths.keys():
+            if self.paths[start][k][2] != -1:                                     #falls Pfad nicht blockiert              
+                unvisited_nodes.append(self.paths[start][k][0])                   #Nachfolgerknoten zu unvisited hinzufügen
+                distances[self.paths[start][k][0]] = self.paths[start][k][2]      #Distanz aktualisieren (zum Nachfolger)
+                
 
         while unvisited_nodes:
-        
+            for node in unvisited_nodes:
+                for k in self.paths.keys():
+                    if self.paths[node][k][2] != -1:
+                        new_distance = distances[node] + self.paths[node][k][2]   #Gewicht aktualisieren
         
 
             
