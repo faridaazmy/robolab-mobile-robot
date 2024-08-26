@@ -43,15 +43,17 @@ def run():
 
     print("App Started")
     Odo = Odometry()
-    Odo.calculations()    
+    Odo.calculations()
+    Com = Communication(client, logger)
+    Com.connect_to_server()
+    Odo.Com = Com
+    Com.Odo = Odo 
+    
     def menu():
         print("1. Move to a new node")
         print("2. Robot selects new path")
         print("3. Target reached")
         print("4. Exploration complete")
-
-    Com = Communication(client, logger)
-    Com.connect_to_server()
 
     while True: 
         menu()

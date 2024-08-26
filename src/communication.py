@@ -26,7 +26,7 @@ class Communication:
         :param mqtt_client: paho.mqtt.client.Client
         :param logger: logging.Logger
         """
-
+        self.Odo = None
 
 
         # DO NOT CHANGE THE SETUP HERE

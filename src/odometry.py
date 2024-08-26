@@ -1,27 +1,18 @@
 # !/usr/bin/env python3
 import math
-from communication import Communication
-import paho.mqtt.client as mqtt
-import logging
-logger = logging.getLogger(__name__)
-logging.basicConfig(level=logging.DEBUG)
-mqtt_client = mqtt.Client()
-
-# Create an instance of Communication
-com = Communication(mqtt_client, logger)
-
+Com = None
 class Odometry:
-    def __init__(self, current_x, current_y, current_viewingangle, com):
+    def __init__(self, current_x, current_y, current_viewingangle):
         self.current_x = current_x
         self.current_y = current_y
         self.current_viewingangle = current_viewingangle
-        self.com = com  # Store the communication instance
+        self.Com = None
 
     def set_initial_coordinates(self):
         coordinate_to_cm = 5  # 5 cm 
-        self.current_x = self.com.planet[1] * coordinate_to_cm
-        self.current_y = self.com.planet[2] * coordinate_to_cm
-        self.current_viewingangle = self.com.planet[3] * coordinate_to_cm
+        self.current_x = self.Com.planet[1] * coordinate_to_cm
+        self.current_y = self.Com.planet[2] * coordinate_to_cm
+        self.current_viewingangle = self.Com.planet[3] * coordinate_to_cm
 
     def calculations(self, ticks_right=1.5, ticks_left=0):
         # wheel_diameter = 5.8
