@@ -131,42 +131,36 @@ class Planet:
         # YOUR CODE FOLLOWS (remove pass, please!)
         #shortest path mit Dijkstra-Algorithmus
 
-        if start not in self.paths or target not in self.paths:
+        if start not in self.paths or target not in self.paths:  
             return None
-
-        # Distanzen initialisieren
-        distances = {node: infinity for node in self.paths}
+        
+        distances = {node: infinity for node in self.paths}      # Distanzen initialisieren
         distances[start] = 0
+        previous_nodes = {node: None for node in self.paths}     # Vorgänger für jeden Knoten
 
-        # Vorgänger für jeden Knoten
-        previous_nodes = {node: None for node in self.paths}
-
-        unvisited_node = list(self.paths.keys())
+        unvisited_node = list(self.paths.keys())                 # Liste für noch nicht einbezogen Knoten
 
         while unvisited_node:
-            # Knoten mit der kleinsten Distanz 
-            current_node = min(unvisited_node, key=lambda node: distances[node])     
+            current_node = min(unvisited_node, key=lambda node: distances[node])     # Knoten mit der kleinsten Distanz 
 
-            #aktueller Knoten = Ziel
-            if current_node == target:
+            if current_node == target:                           # Falls aktueller Knoten = Ziel --> break
                 break
-            if distances[current_node] == infinity:
+            if distances[current_node] == infinity:              # Falls distanz aktueller Knoten = unendlich --> break
                 break
-            unvisited_node.remove(current_node)      
+            unvisited_node.remove(current_node)                  # Knoten aus unvisited entfernen
 
             # Nachbarn des aktuellen Knotens prüfen
             for direction, (neighbor, _, weight) in self.paths[current_node].items():
                 if weight == -1:  
                     continue
-                #Distanz aktualisieren
-                new_distance = distances[current_node] + weight
+                
+                new_distance = distances[current_node] + weight  # Distanz aktualisieren
 
                 if new_distance < distances[neighbor]:
                     distances[neighbor] = new_distance
                     previous_nodes[neighbor] = (current_node, direction)
 
-        # Wenn Ziel nicht erreicht gibt es keinen Pfad
-        if distances[target] == infinity:
+        if distances[target] == infinity:                        # Wenn Ziel nicht erreicht gibt es keinen Pfad
             return None
 
         path = []
@@ -174,12 +168,12 @@ class Planet:
 
         while current_node != start:
             previous_node, direction = previous_nodes[current_node]
-            path.append((previous_node, direction))
+            path.append((previous_node, direction))              # Pfadliste aktualisieren
             current_node = previous_node
 
-        path.reverse()  # Umkehren um Pfad von Start zu Ziel zu erhalten
-        #return path
-        print(path)
+        path.reverse()                                           # Umkehren um Pfad von Start zu Ziel zu erhalten
+        return path
+       #print(path)
 
 
         #Funktion für Tiefensuche
