@@ -214,6 +214,21 @@ class Movement:
         closest_angle = min(possible_ways, key=lambda x: abs(x - angle % 360))
         return closest_angle
 
+    def turn_to_angle(self, target_angle):
+       #target_angle kommt von Planet oder Com
+        print(f"Drehe zu Winkel: {target_angle}°")
 
-#ToDo Turn_to implementieren bei zb. forced direktion 
+        #Setze den Gyrosensor zurück, damit Drehung ordentlich
+        self.gyro.mode = 'GYRO-RATE' #Vorher in RATE-Modus -> war irgendwie effektiver, wahrscheinlich, da Winkel dann == 0°
+        self.gyro.mode = 'GYRO-ANG'
+        start_angle = self.gyro.angle
+
+        #Drehen, bis target_angle erreicht ist
+        while abs(self.gyro.angle - start_angle) < target_angle:
+            self.motor_left.run_direct(duty_cycle_sp=-20)
+            self.motor_right.run_direct(duty_cycle_sp=20)
+
+        self.motor_left.stop(stop_action="brake")
+        self.motor_right.stop(stop_action="brake")
+
 #ToDo InfaSensor für Meteritenerkennung, dann rückfahren und 180° Drehung
