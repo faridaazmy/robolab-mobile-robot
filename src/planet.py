@@ -72,28 +72,24 @@ class Planet:
 
         # YOUR CODE FOLLOWS (remove pass, please!)
 
-        s_point = start
-        s_direction = start
-        t_point = target
-        t_direction = target
-
-        #Bei nicht blockiertem Pfad:
+       #Bei nicht blockiertem Pfad:
         if weight != -1:
             #Falls Startpunkt und Targetpunkt schon enthalten sind wird gepassed
-            if s_point in self.paths and t_point in self.paths:
+            if start in self.paths and target in self.paths:
                 pass
 
             #Falls Startpunkt nicht in self.paths
-            if s_point not in self.paths:
-                self.paths[s_point] = {}                                       #leeres Dictionary für Startpunkt
-            self.paths[s_point][s_direction] = (t_point, t_direction, weight)  #tripel aus Targetpunkt, Targetdirection und Gewicht
+            if start[0] not in self.paths:
+                self.paths[start[0]] = {}                                       #leeres Dictionary für Startpunkt
+            self.paths[start[0]][start[1]] = (target[0], target[1], weight)     #tripel aus Targetpunkt, Targetdirection und Gewicht
 
             #Falls Targetpunkt nicht in self.paths
-            if t_point not in self.paths:
-                self.paths[t_point] = {}                                      #leeres Dictionary für Targetpunkt
-            self.paths[t_point][t_direction] = (s_point, s_direction, weight) #tripel aus Startpunkt, Startrichtung und Gewicht
+            if target[0] not in self.paths:
+                self.paths[target[0]] = {}                                      #leeres Dictionary für Targetpunkt
+            self.paths[target[0]][target[1]] = (start[0], start[1], weight)     #tripel aus Startpunkt, Startrichtung und Gewicht
 
         #was bei blockiertem Pfad?
+
            
     # DO NOT EDIT THE METHOD SIGNATURE
     def get_paths(self) -> Dict[Node, OutgoingPaths]:
