@@ -26,7 +26,6 @@ class Communication:
         :param mqtt_client: paho.mqtt.client.Client
         :param logger: logging.Logger
         """
-        self.Odo = None
 
 
         # DO NOT CHANGE THE SETUP HERE
@@ -52,9 +51,8 @@ class Communication:
         self.currpath = []
         self.server_instructions = []
 
-        self.MoveModulePtr = None  # Property to hold pointer Movement class
-        self.PlantModulePtr = None  # Property to hold pointer Planet class
-
+        self.Odo = None
+    
     def listener(self):
         pass
 
@@ -78,7 +76,8 @@ class Communication:
                 start_y = payload['payload']['startY']
                 start_orientation = payload['payload']['startOrientation']
                 self.planet = [planet_name, start_x, start_y, start_orientation]
-
+                self.Odo.set_initial_coordinates()
+                
                 self.client.subscribe('planet/'+ self.planet_name +'/217')
                 print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet[0]) + "\n Startkoordinate X  : " + str(self.planet[1]) +
                   " \nStartkoordinate Y : " + str(self.planet[2]) + "\nZiel:" + str(self.planet[3]))

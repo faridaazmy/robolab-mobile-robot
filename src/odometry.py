@@ -1,11 +1,11 @@
 # !/usr/bin/env python3
 import math
-Com = None
+
 class Odometry:
-    def __init__(self, current_x, current_y, current_viewingangle):
-        self.current_x = current_x
-        self.current_y = current_y
-        self.current_viewingangle = current_viewingangle
+    def __init__(self):
+        self.current_x = 0
+        self.current_y = 0
+        self.current_viewingangle = 0
         self.Com = None
 
     def set_initial_coordinates(self):
@@ -13,10 +13,13 @@ class Odometry:
         self.current_x = self.Com.planet[1] * coordinate_to_cm
         self.current_y = self.Com.planet[2] * coordinate_to_cm
         self.current_viewingangle = self.Com.planet[3] * coordinate_to_cm
-
-    def calculations(self, ticks_right=1.5, ticks_left=0):
+        print("current x is : " + str(self.current_x) + "\n current y is : " + str(
+            self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
+        
+    def calculations(self, ticks_right= 100, ticks_left= 50):
         # wheel_diameter = 5.8
-        distance_per_tick = 5  # (math.pi* wheel_diameter)/360, measure using movement class
+        coordinate_to_cm = 5 
+        distance_per_tick = (29/1800)*math.pi  # (math.pi* wheel_diameter)/360, measure using movement class
         distance_traveled_r = (ticks_right * distance_per_tick)
         distance_traveled_l = (ticks_left * distance_per_tick)
         wheel_distance = 11.8  # measure later distance between the right and left wheel and change this
@@ -34,11 +37,12 @@ class Odometry:
         difference_y = (math.cos(alpha / 2)) * s
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
-        self.current_x = self.current_x + difference_x
-        self.current_y = self.current_y + difference_y
-        self.current_viewingangle = self.current_viewingangle + alpha
-        print("current x is : " + str(self.current_x) + "\n current y is : " + str(
-            self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
+        self.current_x = (self.current_x + difference_x) / coordinate_to_cm 
+        self.current_y = (self.current_y + difference_y) / coordinate_to_cm
+        self.current_viewingangle = (self.current_viewingangle + alpha) / coordinate_to_cm
+        print("current x is : " + str(self.current_x) + "\n current y is : " + 
+              str(self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
+        
 
     def cardinal_points(self):
         cardinal_points = [0, 90, 180, 270]  # North, East, South, West

@@ -45,10 +45,9 @@ def run():
     Odo = Odometry()
     Odo.calculations()
     Com = Communication(client, logger)
-    Com.connect_to_server()
     Odo.Com = Com
     Com.Odo = Odo 
-    
+    Com.connect_to_server()
     def menu():
         print("1. Move to a new node")
         print("2. Robot selects new path")
