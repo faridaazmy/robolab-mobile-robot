@@ -52,7 +52,7 @@ class Movement:
         colors = ["schwarz", "blau", "rot"]
 
         for color in colors:
-            input(f"Platziere Sensor über {color} und drücke Enter ...")
+            #input(f"Platziere Sensor über {color} und drücke Enter ...")
             color_measurements = []
 
             for _ in range(3):
@@ -101,7 +101,6 @@ class Movement:
 
             if self.button.any():
                 break
-            #ToDo Geradeaus einbauen, nicht nur links und rechts
             LightValue = self.color_sensor.reflected_light_intensity                    #0-100
             error = LightValue - offset
             integral = integral + error
@@ -231,4 +230,31 @@ class Movement:
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
 
-#ToDo InfaSensor für Meteritenerkennung, dann rückfahren und 180° Drehung
+    def turn_when_obstacle(self):
+        self.ultrasonic_sensor.mode = 'US-DIST-CM'
+
+        #Max-Abstand zum Hinderniss
+        distanceBeforObstacle = 5
+
+        #tatsächliche Distanz
+        distance = self.ultrasonic_sensor.distance_centimeters
+
+        if distance < distanceBeforObstacle:
+
+            self.motor_left.stop(stop_action="brake")
+            self.motor_right.stop(stop_action="brake")
+            print("Hindernis erkannt!")
+
+            time.sleep(2)
+
+            self.motor_left.run_direct(duty_cycle_sp=-50)
+            self.motor_right.run_direct(duty_cycle_sp=-50)
+            time.sleep(1)
+
+            self.motor_left.stop(stop_action="brake")
+            self.motor_right.stop(stop_action="brake")
+
+            self.turn_to_angle(180)
+
+
+
