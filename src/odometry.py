@@ -9,11 +9,11 @@ class Odometry:
         self.current_viewingangle = 0
         self.Com = None
 
-    def set_initial_coordinates(self):
+    def set_initial_coordinates(self, start_x, start_y, start_orientation):
         coordinate_to_cm = 5  # 5 cm
-        self.current_x = self.Com.planet[1] * coordinate_to_cm
-        self.current_y = self.Com.planet[2] * coordinate_to_cm
-        self.current_viewingangle = self.Com.planet[3] * coordinate_to_cm
+        self.current_x = start_x * coordinate_to_cm
+        self.current_y = start_y * coordinate_to_cm
+        self.current_viewingangle = start_orientation * coordinate_to_cm
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
 

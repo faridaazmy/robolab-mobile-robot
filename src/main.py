@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import ev3dev.ev3 as ev3
+# import ev3dev.ev3 as ev3
 import logging
 import os
 import paho.mqtt.client as mqtt
@@ -16,6 +16,7 @@ client = None  # DO NOT EDIT
 
 
 def run():
+        print("App Started")
         # DO NOT CHANGE THESE VARIABLES
         #
         # The deploy-script uses the variable "client" to stop the mqtt-client after your program stops or crashes.
@@ -45,10 +46,11 @@ def run():
         Odo = Odometry()
         Odo.calculations()
         Com = Communication(client, logger)
-        Odo.Com = Com
-        Com.Odo = Odo
         Com.connect_to_server()
 
+        Odo.Com = Com
+        Com.Odo = Odo
+    
         def menu():
             print("1. Move to a new node")
             print("2. Robot selects new path")
