@@ -11,6 +11,7 @@ from communication import Communication
 from odometry import Odometry
 from planet import Direction, Planet
 from Movement import Movement
+from MovTest import Test
 
 client = None  # DO NOT EDIT
 
@@ -41,12 +42,17 @@ def run():
         # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
         # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
 
-        print("Hello World!")
+        #print("Hello World!")
 
         #Init Movement
-        move = Movement()
 
-        move.follow_line()
+        move = Movement()
+        #test = Test()
+
+        #move.follow_line()
+        #move.Test()
+        move.alignt_on_vertex()
+
 
 # DO NOT EDIT
 def signal_handler(sig=None, frame=None, raise_interrupt=True):

@@ -32,21 +32,6 @@ class Movement:
         #Daten along the way
         self.calibrations = {}      #Farbkalibrierung
 
-    def start(self):
-        print("Start")
-        while True:
-
-            if self.button.any():
-                print("Knopfdruck erkannt! BREAK")
-                break
-
-            Speed_l = 10
-            Speed_r = 10
-            self.motor_left.run_direct(duty_cycle_sp=Speed_l)
-            self.motor_right.run_direct(duty_cycle_sp=Speed_r)
-
-            #self.detect_color()
-
     def get_colors(self):
 
         colors = ["schwarz", "blau", "rot"]
@@ -56,7 +41,7 @@ class Movement:
             color_measurements = []
 
             for _ in range(3):
-                input("Drücke Enter um die Messung zu starten ...")
+                input(f"Drücke Enter zum Messeung von {color} zu starten")
 
                 # Sensor auf RGB-RAW-Modus umschalten
                 self.color_sensor.mode = "RGB-RAW"
@@ -76,27 +61,27 @@ class Movement:
 
             print(f"Kalibrierung für die Farbe {color} abgeschlossen: {averaged_measurement}")
             print(self.calibrations)
+        self.follow_line()
 
-        return self.calibrations
+        #return self.calibrations
 
 
 
     def follow_line(self):
 
-        kp = 0.25                    #wie Roboter auf Fehler reagiert
-        ki = 0.001                  #Eleminiert kleine Fehler
-        kd = 0.5                      #dämpft Schwingungen
-        offset = 35                 #korrektur der Lichtintensität, quasi Sollwert
+        kp = 0.35                   #wie Roboter auf Fehler reagiert
+        ki = 0.006                  #Eleminiert kleine Fehler
+        kd = 0.4                    #dämpft Schwingungen
+        offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
         tp = 30                     #Basisgeschwindigkeit
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
         MotorSpeedMax = 100
-        print("Start in 5Sek")
-        time.sleep(5)
 
-        self.get_colors()
+        #damit Zeit zwischen Kalibrierung und line-following
         input("Drücke Enter für Start")
+
         while True:
 
             if self.button.any():
@@ -121,10 +106,11 @@ class Movement:
             self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
             self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
 
-            #print("Integral:   " + str(integral) + "Turn:   " + str(Turn) + "Speed:  " + "Rechts   " + str(speedRight) + "   Links   " + str(speedLeft))
             LastError = error
-            self.check_for_Vertex()
 
+            self.check_for_Vertex()
+            self.turn_when_obstacle()
+#ToDo
     def check_for_Vertex(self):
         self.color_sensor.mode = "RGB-RAW"
         time.sleep(0.01)
@@ -141,10 +127,6 @@ class Movement:
         elif all(abs(currentColor[i] - self.calibrations['rot'][i]) <= tolerance for i in range(3)):
             print("Rot")
             self.stop_on_vertex()
-        else:
-            print("Farbe nicht erkannt")
-
-
 
 
     def stop_on_vertex(self):
@@ -165,6 +147,7 @@ class Movement:
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
         time.sleep(3)
+
 
         self.search_for_paths()
 
@@ -206,6 +189,8 @@ class Movement:
 
         print(paths_on_vertex)
 
+        self.turn_to_angle(target_angle=int(input("Testwinkel eingeben")))
+
 
     def round_to_nearest_angle(self, angle):
         #rundet den Winkel auf die nächsten 0, 90, 180 oder 270 auf (360 ist 0)
@@ -231,13 +216,13 @@ class Movement:
         self.motor_right.stop(stop_action="brake")
 
     def turn_when_obstacle(self):
-        self.ultrasonic_sensor.mode = 'US-DIST-CM'
+        self.sensor_ultra.mode = 'US-DIST-CM'
 
         #Max-Abstand zum Hinderniss
         distanceBeforObstacle = 5
 
         #tatsächliche Distanz
-        distance = self.ultrasonic_sensor.distance_centimeters
+        distance = self.sensor_ultra.distance_centimeters
 
         if distance < distanceBeforObstacle:
 
@@ -255,6 +240,36 @@ class Movement:
             self.motor_right.stop(stop_action="brake")
 
             self.turn_to_angle(180)
+
+    def alignt_on_vertex(self):
+
+        currentColor = self.color_sensor.raw
+        tolerance = 20
+        schwarz_value = self.calibrations['schwarz']
+
+        #schwarz suchen (Linie)
+        while not (schwarz_value - tolerance <= currentColor <= schwarz_value + tolerance):
+            self.motor_left.run_direct(duty_cycle_sp=50)
+            self.motor_right.run_direct(duty_cycle_sp=-50)
+            currentColor = self.color_sensor.raw
+
+        self.motor_left.stop(stop_action="brake")
+        self.motor_right.stop(stop_action="brake")
+
+        #Winkel rücksetzten
+        self.gyro.mode = 'GYRO-RATE'
+        self.gyro.mode = 'GYRO-ANG'
+
+        #Ursprungswinkel speichern
+        start_angle = self.gyro.angle
+
+        #zurück-drehen
+        self.turn_to_angle(start_angle + 90)
+
+
+
+    def Test(self):
+        self.get_colors()
 
 
 
