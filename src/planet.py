@@ -176,8 +176,7 @@ class Planet:
        #print(path)
 
 
-        #Funktion für Tiefensuche
-        #def dfs()
+    #Tiefensuche/Logik in main.py
 
         
 
