@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# import ev3dev.ev3 as ev3
+import ev3dev.ev3 as ev3
 import logging
 import os
 import paho.mqtt.client as mqtt
@@ -46,10 +46,9 @@ def run():
         Odo = Odometry()
         Odo.calculations()
         Com = Communication(client, logger)
-        Com.connect_to_server()
-
         Odo.Com = Com
         Com.Odo = Odo
+        Com.connect_to_server()
     
         def menu():
             print("1. Move to a new node")
