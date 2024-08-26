@@ -1,13 +1,14 @@
 # !/usr/bin/env python3
 import math
-from planet import Direction
-from enum import IntEnum, unique
 from communication import Communication
 import paho.mqtt.client as mqtt
 import logging
+logger = logging.getLogger('Robolab')
+logging.basicConfig(level=logging.DEBUG)
+mqtt_client = mqtt.Client()
+global Com
+Com = Communication(mqtt_client, logger)
 
-logger = logging.getLogger('RoboLab')
-Com = Communication(mqtt, logger)
 
 
 class Odometry:
@@ -21,9 +22,10 @@ class Odometry:
         # YOUR CODE FOLLOWS (remove pass, please!)
 
     def set_initial_coordinates(self):
-        self.current_x = Com.planet[1]
-        self.current_y = Com.planet[2]
-        self.current_viewingangle = Com.planet[3]
+        coordinate_to_cm = 5 # 5 cm 
+        self.current_x = Com.planet[1]*coordinate_to_cm
+        self.current_y = Com.planet[2]*coordinate_to_cm
+        self.current_viewingangle = Com.planet[3]*coordinate_to_cm
 
     def calculations(self, ticks_right=1.5, ticks_left=0):
         # wheel_diameter = 5.8
@@ -51,24 +53,21 @@ class Odometry:
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
 
-        def cardinal_points(self):
-            cardinal_points = [0, 90, 180, 270]  # North, East, South, West
+    def cardinal_points(self):
+        cardinal_points = [0, 90, 180, 270]  # North, East, South, West
 
-            if self.current_viewingangle > 0 and self.current_viewingangle < 45:
-                return cardinal_points[0]
-            elif self.current_viewingangle >= 45 and self.current_viewingangle < 135:
-                return cardinal_points[1]
-            elif self.current_viewingangle >= 135 and self.current_viewingangle < 225:
-                return cardinal_points[2]
-            elif self.current_viewingangle >= 225 and self.current_viewingangle < 315:
-                return cardinal_points[3]
-            elif self.current_viewingangle > 315:
-                return cardinal_points[4]
+        if self.current_viewingangle > 0 and self.current_viewingangle < 45:
+            return cardinal_points[0]
+        elif self.current_viewingangle >= 45 and self.current_viewingangle < 135:
+            return cardinal_points[1]
+        elif self.current_viewingangle >= 135 and self.current_viewingangle < 225:
+            return cardinal_points[2]
+        elif self.current_viewingangle >= 225 and self.current_viewingangle < 315:
+            return cardinal_points[3]
+        elif self.current_viewingangle > 315:
+            return cardinal_points[4]
 
-        def get_path(self):
-            coordinate_to_cm = 5  # 5 cm
-            if Direction.North:
-                self.cardinal_points()
+        
 
         # self.left_motor = ev3.LargeMotor("outA")
         # self.right_motor = ev3.LargeMotor("outB")
