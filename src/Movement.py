@@ -110,7 +110,7 @@ class Movement:
 
             self.check_for_Vertex()
             self.turn_when_obstacle()
-#ToDo
+
     def check_for_Vertex(self):
         self.color_sensor.mode = "RGB-RAW"
         time.sleep(0.01)
