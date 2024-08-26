@@ -182,7 +182,7 @@ class Communication:
                     }
                 """
                 message = payload['payload']['message']
-                print(payload['type']+':jsonPayload : ' + message.payload.decode('utf-8'))
+                print(payload['type']+':jsonPayload : ' + message)
                 
     def connect_to_server(self):
             print("Connect_to_server")
@@ -258,15 +258,15 @@ class Communication:
                     }
         self.send_message('explorer/217', testplanet)
 
-    def path_select(self, Xs, Ys, Ds): #Variablen von Odo bekommen--> Absprache !
+    def path_select(self, Ds=0): #Variablen von Odo bekommen--> Absprache !
         self.curr_selected_startDirection = Ds
         selectedPath ={
                              "from": "client",
                              "type": "pathSelect",
                              "payload": {
-                                        "startX": Xs,
-                                        "startY": Ys,
-                                        "startDirection": Ds
+                                        "startX": 0,
+                                        "startY": 0,
+                                        "startDirection": 0
                                         }
                         }
         self.send_message('explorer/217', selectedPath)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import ev3dev.ev3 as ev3
+# import ev3dev.ev3 as ev3
 import logging
 import os
 import paho.mqtt.client as mqtt
@@ -42,9 +42,34 @@ def run():
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
 
     print("App Started")
+    Odo = Odometry()
+    Odo.calculations()    
+    def menu():
+        print("1. Move to a new node")
+        print("2. Robot selects new path")
+        print("3. Target reached")
+        print("4. Exploration complete")
+
     Com = Communication(client, logger)
     Com.connect_to_server()
-    Com.current_path()
+
+    while True: 
+        menu()
+        choice = input("Enter your choice (1-4):")
+
+        if choice == '1':
+            Com.current_path()
+        elif choice == '2':
+            Com.path_select()
+        elif choice == '3':
+            Com.target_reached()
+        elif choice == '4':
+            Com.exploration_completed()
+            break 
+        else: 
+            print("Invalid choice")
+
+     
     """
     MoveModule = Movement
     MoveModule.ComModulePtr = Com
