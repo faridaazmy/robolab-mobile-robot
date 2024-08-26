@@ -3,29 +3,25 @@ import math
 from communication import Communication
 import paho.mqtt.client as mqtt
 import logging
-logger = logging.getLogger('Robolab')
+logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.DEBUG)
 mqtt_client = mqtt.Client()
-global Com
-Com = Communication(mqtt_client, logger)
 
-
+# Create an instance of Communication
+com = Communication(mqtt_client, logger)
 
 class Odometry:
-    def _init_(self, current_x, current_y, current_viewingangle):
+    def __init__(self, current_x, current_y, current_viewingangle, com):
         self.current_x = current_x
         self.current_y = current_y
         self.current_viewingangle = current_viewingangle
-        """
-        Initializes odometry module
-        """
-        # YOUR CODE FOLLOWS (remove pass, please!)
+        self.com = com  # Store the communication instance
 
     def set_initial_coordinates(self):
-        coordinate_to_cm = 5 # 5 cm 
-        self.current_x = Com.planet[1]*coordinate_to_cm
-        self.current_y = Com.planet[2]*coordinate_to_cm
-        self.current_viewingangle = Com.planet[3]*coordinate_to_cm
+        coordinate_to_cm = 5  # 5 cm 
+        self.current_x = self.com.planet[1] * coordinate_to_cm
+        self.current_y = self.com.planet[2] * coordinate_to_cm
+        self.current_viewingangle = self.com.planet[3] * coordinate_to_cm
 
     def calculations(self, ticks_right=1.5, ticks_left=0):
         # wheel_diameter = 5.8

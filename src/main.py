@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import ev3dev.ev3 as ev3
+# import ev3dev.ev3 as ev3
 import logging
 import os
 import paho.mqtt.client as mqtt
@@ -42,9 +42,11 @@ def run():
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
 
     print("App Started")
-    Com = Communication(client, logger)
-    Com.connect_to_server()
-    Com.current_path()
+    Odo = Odometry()
+    Odo.calculations()
+    # Com = Communication(client, logger)
+    # Com.connect_to_server()
+    
     """
     MoveModule = Movement
     MoveModule.ComModulePtr = Com
