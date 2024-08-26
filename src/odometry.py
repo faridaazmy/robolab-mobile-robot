@@ -63,7 +63,7 @@ class Odometry:
         def get_path(self):
             coordinate_to_cm = 5 # 5 cm 
             if Direction.North: 
-                self.cardinal_points(0)
+                self.cardinal_points()
        
        
         # self.left_motor = ev3.LargeMotor("outA")

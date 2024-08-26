@@ -193,6 +193,7 @@ class Communication:
             self.client.loop_start()
             print("Loop")
             self.ready_msg()
+            
     def disconnect_from_server(self):
         self.client.loop_stop()
         self.client.disconnect()
