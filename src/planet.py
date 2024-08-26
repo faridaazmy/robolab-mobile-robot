@@ -4,6 +4,8 @@
 from enum import IntEnum, unique
 from typing import Optional, List, Tuple, Dict
 
+infinity = float('inf')
+
 
 @unique
 class Direction(IntEnum):
@@ -72,21 +74,19 @@ class Planet:
 
         # YOUR CODE FOLLOWS (remove pass, please!)
 
-       #Bei nicht blockiertem Pfad:
-        if weight != -1:
-            #Falls Startpunkt und Targetpunkt schon enthalten sind wird gepassed
-            if start in self.paths and target in self.paths:
-                pass
+        #Falls Startpunkt und Targetpunkt schon enthalten sind wird gepassed
+        if start in self.paths and target in self.paths:
+            pass
 
-            #Falls Startpunkt nicht in self.paths
-            if start[0] not in self.paths:
-                self.paths[start[0]] = {}                                       #leeres Dictionary für Startpunkt
-            self.paths[start[0]][start[1]] = (target[0], target[1], weight)     #tripel aus Targetpunkt, Targetdirection und Gewicht
+        #Falls Startpunkt nicht in self.paths
+        if start[0] not in self.paths:
+            self.paths[start[0]] = {}                                       #leeres Dictionary für Startpunkt
+        self.paths[start[0]][start[1]] = (target[0], target[1], weight)     #tripel aus Targetpunkt, Targetdirection und Gewicht
 
-            #Falls Targetpunkt nicht in self.paths
-            if target[0] not in self.paths:
-                self.paths[target[0]] = {}                                      #leeres Dictionary für Targetpunkt
-            self.paths[target[0]][target[1]] = (start[0], start[1], weight)     #tripel aus Startpunkt, Startrichtung und Gewicht
+        #Falls Targetpunkt nicht in self.paths
+        if target[0] not in self.paths:
+            self.paths[target[0]] = {}                                      #leeres Dictionary für Targetpunkt
+        self.paths[target[0]][target[1]] = (start[0], start[1], weight)     #tripel aus Startpunkt, Startrichtung und Gewicht
 
         #was bei blockiertem Pfad?
 
@@ -134,47 +134,24 @@ class Planet:
         # YOUR CODE FOLLOWS (remove pass, please!)
         #shortest path mit Dijkstra-Algorithmus
 
-        distances = {node: float('inf') for node in self.paths}     #Distanz von jedem Knoten auf unendlich setzen, außer start
-        distances[start] = 0
-        unvisited_nodes = list(self.path.keys())                    #noch nicht besichtigte Knoten (Anfangs alle)
+        distance_from_start = {node: (0 if node == start else infinity)
+                               for node in unvisited_nodes}
+        previous_node = {node: None for node in unvisited_nodes}
+        shortest_path = None    #Variable um shortest_path zu sichern 
+        unvisited_nodes = []    #Liste mit Knoten die noch geprüft werden müssen
+        distances = {}          #Dictionary für Knoten und Gewicht des Pfades zu ihnen
 
-        previous_nodes = {}                                         #Dictionary für den kürzesten Weg zu einem Knoten
 
-        if start not in self.paths or target not in self.paths:
-            return None
+        if start not in self.paths.keys() or target not in self.paths.keys():
+            pass
+
+        for node in self.path.keys():
+            distances[node] = infinity
+            distances[start] = 0
 
         while unvisited_nodes:
-            #Knoten mit kleinster Distanz wählen
-            current_node = min(unvisited_nodes, key = lambda node: distances[node])
-
-            #aktueller Knoten = Target:
-            if current_node == target:
-                path = []
-                while current_node in previous_nodes:
-                    pre_node = previous_nodes[current_node]         #holt Vorgängerknoten und richtung des aktuellen Knotens
-                    direction = previous_nodes[current_node]
-
-                    path.append((pre_node, direction))
-
-                    current_node = pre_node                         #current_node wird auf aktuellen Knoten gesetzt
-                return path[::-1]                                   #umkehren um vom Start zum Ziel zu führen
-            
-            unvisited_nodes.remove(current_node)                    #entfernt Knoten aus unvisited_nodes
-
-
-            #Nachbarn überprüfen
-            #Dictionary mit allen Pfaden die vom aktuellen Knoten ausgehen --> item() liefert Key-Wert-Tupel
-            # _ ist Richtung am Zielknoten
-            for direction, (neighbor, _, weight) in self.paths[current_node].items():
-                if neighbor in unvisited_nodes:
-                    #Neue Distanz zum Nachbarn
-                    new_distance = distances[current_node] + weight
-
-                    if new_distance < distances[neighbor]:
-                        distances[neighbor] = new_distance
-                        previous_nodes[neighbor] = (current_node, direction)
         
-        return None                                                 #wenn Zielknoten nicht erreicht wurde
+        
 
             
 
