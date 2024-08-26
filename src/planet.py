@@ -111,9 +111,8 @@ class Planet:
         """
 
         # YOUR CODE FOLLOWS (remove pass, please!)
-
-        #aendern? --> [Node, OutgoingPaths]
-        print(self.paths)                   #gibt Dictionary mit allen Pfaden zurück     
+        return self.paths                               # gibt Dictionary mit allen Pfaden zurück 
+        #print(self.paths)                       
 
     # DO NOT EDIT THE METHOD SIGNATURE
     def shortest_path(self, start: Node, target: Node) -> Optional[ShortestPath]:
@@ -173,7 +172,7 @@ class Planet:
 
         path.reverse()                                           # Umkehren um Pfad von Start zu Ziel zu erhalten
         return path
-       #print(path)
+        #print(path)
 
 
     #Tiefensuche/Logik in main.py
