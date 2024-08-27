@@ -64,7 +64,7 @@ def run():
     start_node = (start_node_x, start_node_y)
     queue.append(start_node)
 
-    for node in Planet.self.paths.keys():   #Knoten aus self.paths zu unvisited_nodes hinzufuegen
+    for node in Planet.self.paths.keys():   #Knoten aus self.paths zu unvisited_nodes hinzufuegen.. ÄNDERN/KORRIGIEREN !!!
         if node not in queue:
             queue.append(node)
     
@@ -74,6 +74,8 @@ def run():
             path.append(node)
             if node == start_node:
                 break
+            
+
             #[...] fortsetzen
 
 
