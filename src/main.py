@@ -56,25 +56,25 @@ def run():
         print("4. Exploration complete")
 
     # "Tiefensuche"
-    queue = []
-    path = []
+    queue = []                              #queue = Stack mit Knoten für Tiefensuche
+    explored_nodes = set()
 
     start_node_x = Com.self.planet[1]       #Koordinaten aus Com fuer Startknoten (Korrektur)
     start_node_y = Com.self.planet[2]
     start_node = (start_node_x, start_node_y)
-    queue.append(start_node)
+    queue.append(start_node)                #Startknoten wird als 1. hinzugefügt und steht damit am Anfang der Liste
 
     for node in Planet.self.paths.keys():   #Knoten aus self.paths zu unvisited_nodes hinzufuegen.. ÄNDERN/KORRIGIEREN !!!
         if node not in queue:
             queue.append(node)
     
     while queue:
-        node = queue.pop()
+        node = queue.pop(0)                  #oberstes Element des Stack wird gepopt
         if node not in Planet.self.paths.keys():
-            path.append(node)
+            explored_nodes.append(node)
             if node == start_node:
                 break
-            
+            queue.extend(Planet.self.paths[node])   #Knoten ans Ende der Liste anfuegen
 
             #[...] fortsetzen
 
