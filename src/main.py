@@ -55,28 +55,25 @@ def run():
         print("3. Target reached")
         print("4. Exploration complete")
 
-    # "Tiefensuche"
-    queue = []                              #queue = Stack mit Knoten für Tiefensuche
-    visited = []
-
+    # "Tiefensuche
     start_node_x = Com.self.planet[1]       #Koordinaten aus Com fuer Startknoten (Korrektur)
     start_node_y = Com.self.planet[2]
     start_node = (start_node_x, start_node_y)
-    queue.append(start_node)                #Startknoten wird als 1. hinzugefügt und steht damit am Anfang der Liste
-    visited.append(start_node)
+
+    queue = [start_node]                              #queue = Stack mit Knoten für Tiefensuche
+    visited = set()
 
     while queue:                            #solange queue nicht leer
         node = queue.pop()                  #oberstes Element des Stack wird gepopt
+        if node not in visited:
+            visited.add(node)
         for neighbor in Planet.self.paths[node].keys():
             if neighbor not in visited:
                 queue.append(neighbor)
-            if neighbor == start_node:
-                break
 
             #[...] fortsetzen
 
-
-    # Was bei blockiertem Pfad/Gewicht = -1?
+            #Blockierten Pfad (weight = -1) und shortest_path für Backtracking hinzufügen
     
 
     while True:
