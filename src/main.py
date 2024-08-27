@@ -43,11 +43,18 @@ def run():
 
     print("App Started")
     Odo = Odometry()
-    Odo.calculations()
     Com = Communication(client, logger)
     Odo.Com = Com
     Com.Odo = Odo 
     Com.connect_to_server()
+    Com.set_test_planet()
+    Odo.calculations()
+
+
+
+
+
+
     def menu():
         print("1. Move to a new node")
         print("2. Robot selects new path")

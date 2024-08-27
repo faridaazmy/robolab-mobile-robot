@@ -181,7 +181,7 @@ class Communication:
                     }
                 """
                 message = payload['payload']['message']
-                print(payload['type']+':jsonPayload : ' + message.payload.decode('utf-8'))
+                print(payload['type']+':jsonPayload : ' +  message)
                 
     def connect_to_server(self):
             print("Connect_to_server")
@@ -257,17 +257,18 @@ class Communication:
                     }
         self.send_message('explorer/217', testplanet)
 
-    def path_select(self, Xs, Ys, Ds): #Variablen von Odo bekommen--> Absprache !
+    def path_select(self, Xs, Ys, Ds) :  #, Xs, Ys, Ds #Variablen von Odo bekommen--> Absprache !
         self.curr_selected_startDirection = Ds
         selectedPath ={
                              "from": "client",
                              "type": "pathSelect",
                              "payload": {
-                                        "startX": Xs,
-                                        "startY": Ys,
-                                        "startDirection": Ds
+                                        "startX": 0,
+                                        "startY": 0,
+                                        "startDirection": 0
                                         }
                         }
+        
         self.send_message('explorer/217', selectedPath)
 
     def target_reached(self):
@@ -290,20 +291,20 @@ class Communication:
         }
         self.send_message('planet/' + self.planet_name + '/217', complete)
 
-    def current_path(self):
+    def current_path(self, start_x, start_y, start_orientation, end_x, end_y, end_orientation, path_status):
         #TODO: MIT self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight FLEXIBEL MACHEN
+        self.Odo.send_mothership_coordinates(start_x, start_y, start_orientation, end_x, end_y, end_orientation)
         path = {
                 "from": "client",
                 "type": "path",
                 "payload": {
-                            "startX": 0,
-                            "startY": 0,
-                            "startDirection": 0,
-                            "endX": 0,
-                            "endY": 0,
-                            "endDirection": 0,
+                            "startX": start_x,
+                            "startY": start_y,
+                            "startDirection": start_orientation,
+                            "endX": end_x,
+                            "endY": end_y,
+                            "endDirection": end_orientation,
                             "pathStatus": 'free'      #info = free | blocked
                             }
                 }
-        # self.Odo.send_mothership_coordinates(start_x, start_y, start_orientation, end_x, end_y, end_orientation)
         self.send_message('planet/'+self.planet_name+'/217', path)

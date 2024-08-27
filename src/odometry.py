@@ -3,27 +3,29 @@ import math
 
 class Odometry:
     def __init__(self):
-        self.current_x = 0
-        self.current_y = 0
-        self.current_viewingangle = 0
+        self.current_x = 0 #cm
+        self.current_y = 0 #cm
+        self.current_viewingangle = 0 #
+        self.last_node_x = 0
+        self.last_node_y = 0
+        self.last_node_viewingangle = 0 
         self.Com = None
 
     def set_initial_coordinates(self, start_x, start_y, start_orientation):
-        coordinate_to_cm = 5  # 5 cm 
+        coordinate_to_cm = 5
         self.current_x = start_x * coordinate_to_cm
         self.current_y = start_y * coordinate_to_cm
-        self.current_viewingangle = start_orientation * coordinate_to_cm
+        self.current_viewingangle = start_orientation * (180 / math.pi)
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         
     def calculations(self, ticks_right= 100, ticks_left= 50):
         # wheel_diameter = 5.8
-        coordinate_to_cm = 5 
         distance_per_tick = (29/1800)*math.pi  # (math.pi* wheel_diameter)/360, measure using movement class
         distance_traveled_r = (ticks_right * distance_per_tick)
         distance_traveled_l = (ticks_left * distance_per_tick)
         wheel_distance = 11.8  # measure later distance between the right and left wheel and change this
-        alpha = ((distance_traveled_r - distance_traveled_l) / wheel_distance) * (180 / math.pi)
+        alpha = ((distance_traveled_r - distance_traveled_l) / wheel_distance) 
 
         if alpha == 0:
             # distance_traveled_r = distance_traveled_l
@@ -37,21 +39,25 @@ class Odometry:
         difference_y = (math.cos(alpha / 2)) * s
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
-        new_x = (self.current_x + difference_x)
-        new_y = (self.current_y + difference_y) 
-        new_viewingangle = (self.current_viewingangle + alpha)
+        self.current_x = (self.current_x + difference_x)
+        self.current_y = (self.current_y + difference_y) 
+        self.current_viewingangle = (self.current_viewingangle + alpha)
         print("current x is : " + str(self.current_x) + "\n current y is : " + 
               str(self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         
     def send_mothership_coordinates(self, start_x, start_y, start_orientation, end_x, end_y, end_orientation):
-        coordinate_to_cm = 5  # 5 cm 
-        self.current_x = self.current_x/coordinate_to_cm
-        self.current_y = self.current_y/coordinate_to_cm
-        self.current_viewingangle =  self.current_viewingangle/coordinate_to_cm
+        coordinate_to_cm = 5
+        self.last_node_x = start_x / coordinate_to_cm
+        self.last_node_y = start_y / coordinate_to_cm
+        self.last_node_viewingangle = start_orientation / (180 / math.pi)
+        self.current_x = end_x  / coordinate_to_cm
+        self.current_y = end_y  / coordinate_to_cm
+        self.current_viewingangle = end_orientation / (180 / math.pi)
+        # call this method in current path
 
-
-        print("current x is : " + str(self.current_x) + "\n current y is : " + str(
-            self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
+        print("current x is : " + str(self.current_x) + "\n current y is : " + 
+              str(self.current_y) + "\n current viewing angle is :" + 
+              str(self.current_viewingangle)) + "\n start x is :" + str(self.last_node_x) + "\n start y is: " + str(self.last_node_y)
         
     def cardinal_points(self):
         cardinal_points = [0, 90, 180, 270]  # North, East, South, West
