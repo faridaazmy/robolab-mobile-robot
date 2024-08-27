@@ -40,7 +40,65 @@ def run():
     # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
 
-    print("Hello World!")
+    print("App Started")
+    Odo = Odometry()
+    Planet = Planet()
+    Odo.calculations()
+    Com = Communication(client, logger)
+    Com.connect_to_server()
+    Odo.Com = Com
+    Com.Odo = Odo
+
+    def menu():
+        print("1. Move to a new node")
+        print("2. Robot selects new path")
+        print("3. Target reached")
+        print("4. Exploration complete")
+
+    # "Tiefensuche"
+    queue = []
+    path = []
+
+    start_node_x = Com.self.planet[1]       #Koordinaten aus Com fuer Startknoten (Korrektur)
+    start_node_y = Com.self.planet[2]
+    start_node = (start_node_x, start_node_y)
+
+    for node in Planet.self.paths.keys():   #Knoten aus self.paths zu unvisited_nodes hinzufuegen
+        if node not in queue:
+            queue.append(node)
+    
+    queue.append(start_node)
+    while queue:
+        node = queue.pop()
+        if node not in Planet.self.paths.keys():
+            path.append(node)
+            if node == start_node:
+                break
+            #[...] fortsetzen
+
+
+    # Was bei blockiertem Pfad/Gewicht = -1?
+    
+        
+
+    
+
+    while True:
+        menu()
+        choice = input("Enter your choice (1-4):")
+
+        if choice == '1':
+            Com.current_path()
+        elif choice == '2':
+            Com.path_select()
+        elif choice == '4':
+            Com.target_reached()
+        elif choice == '4':
+            Com.exploration_completed()
+            break
+        else:
+            print("Invalid choice")
+            
 
 
 # DO NOT EDIT
