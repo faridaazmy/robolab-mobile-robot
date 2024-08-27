@@ -8,11 +8,11 @@ class Odometry:
         self.current_viewingangle = 0
         self.Com = None
 
-    def set_initial_coordinates(self):
+    def set_initial_coordinates(self, start_x, start_y, start_orientation):
         coordinate_to_cm = 5  # 5 cm 
-        self.current_x = self.Com.planet[1] * coordinate_to_cm
-        self.current_y = self.Com.planet[2] * coordinate_to_cm
-        self.current_viewingangle = self.Com.planet[3] * coordinate_to_cm
+        self.current_x = start_x * coordinate_to_cm
+        self.current_y = start_y * coordinate_to_cm
+        self.current_viewingangle = start_orientation * coordinate_to_cm
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         
@@ -37,13 +37,22 @@ class Odometry:
         difference_y = (math.cos(alpha / 2)) * s
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
-        self.current_x = (self.current_x + difference_x) / coordinate_to_cm 
-        self.current_y = (self.current_y + difference_y) / coordinate_to_cm
-        self.current_viewingangle = (self.current_viewingangle + alpha) / coordinate_to_cm
+        new_x = (self.current_x + difference_x)
+        new_y = (self.current_y + difference_y) 
+        new_viewingangle = (self.current_viewingangle + alpha)
         print("current x is : " + str(self.current_x) + "\n current y is : " + 
               str(self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         
+    def send_mothership_coordinates(self, start_x, start_y, start_orientation, end_x, end_y, end_orientation):
+        coordinate_to_cm = 5  # 5 cm 
+        self.current_x = self.current_x/coordinate_to_cm
+        self.current_y = self.current_y/coordinate_to_cm
+        self.current_viewingangle =  self.current_viewingangle/coordinate_to_cm
 
+
+        print("current x is : " + str(self.current_x) + "\n current y is : " + str(
+            self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
+        
     def cardinal_points(self):
         cardinal_points = [0, 90, 180, 270]  # North, East, South, West
 

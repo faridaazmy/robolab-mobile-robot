@@ -76,7 +76,7 @@ class Communication:
                 start_y = payload['payload']['startY']
                 start_orientation = payload['payload']['startOrientation']
                 self.planet = [planet_name, start_x, start_y, start_orientation]
-                self.Odo.set_initial_coordinates()
+                self.Odo.set_initial_coordinates(start_x, start_y, start_orientation)
                 
                 self.client.subscribe('planet/'+ self.planet_name +'/217')
                 print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet[0]) + "\n Startkoordinate X  : " + str(self.planet[1]) +
@@ -252,7 +252,7 @@ class Communication:
                         "from": "client",
                         "type": "testPlanet",
                         "payload": {
-                                    "planetName": "Conway" #Testplanetename einfügen
+                                    "planetName": "Chadwick" #Testplanetename einfügen
                                 }
                     }
         self.send_message('explorer/217', testplanet)
@@ -305,4 +305,5 @@ class Communication:
                             "pathStatus": 'free'      #info = free | blocked
                             }
                 }
+        # self.Odo.send_mothership_coordinates(start_x, start_y, start_orientation, end_x, end_y, end_orientation)
         self.send_message('planet/'+self.planet_name+'/217', path)
