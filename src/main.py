@@ -57,32 +57,26 @@ def run():
 
     # "Tiefensuche"
     queue = []                              #queue = Stack mit Knoten für Tiefensuche
-    explored_nodes = set()
+    visited = []
 
     start_node_x = Com.self.planet[1]       #Koordinaten aus Com fuer Startknoten (Korrektur)
     start_node_y = Com.self.planet[2]
     start_node = (start_node_x, start_node_y)
     queue.append(start_node)                #Startknoten wird als 1. hinzugefügt und steht damit am Anfang der Liste
+    visited.append(start_node)
 
-    for node in Planet.self.paths.keys():   #Knoten aus self.paths zu unvisited_nodes hinzufuegen.. ÄNDERN/KORRIGIEREN !!!
-        if node not in queue:
-            queue.append(node)
-    
-    while queue:
-        node = queue.pop(0)                  #oberstes Element des Stack wird gepopt
-        if node not in Planet.self.paths.keys():
-            explored_nodes.append(node)
-            if node == start_node:
+    while queue:                            #solange queue nicht leer
+        node = queue.pop()                  #oberstes Element des Stack wird gepopt
+        for neighbor in Planet.self.paths[node].keys():
+            if neighbor not in visited:
+                queue.append(neighbor)
+            if neighbor == start_node:
                 break
-            queue.extend(Planet.self.paths[node])   #Knoten ans Ende der Liste anfuegen
 
             #[...] fortsetzen
 
 
     # Was bei blockiertem Pfad/Gewicht = -1?
-    
-        
-
     
 
     while True:
