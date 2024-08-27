@@ -62,12 +62,12 @@ def run():
     start_node_x = Com.self.planet[1]       #Koordinaten aus Com fuer Startknoten (Korrektur)
     start_node_y = Com.self.planet[2]
     start_node = (start_node_x, start_node_y)
+    queue.append(start_node)
 
     for node in Planet.self.paths.keys():   #Knoten aus self.paths zu unvisited_nodes hinzufuegen
         if node not in queue:
             queue.append(node)
     
-    queue.append(start_node)
     while queue:
         node = queue.pop()
         if node not in Planet.self.paths.keys():
