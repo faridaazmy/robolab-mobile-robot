@@ -48,13 +48,16 @@ def run():
     Com.Odo = Odo 
     Com.connect_to_server()
     Com.set_test_planet()
+    #Com.path_select(0,0, 180)
+    #Odo.send_mothership_coordinates("free")
+    # Com.current_path()
     Odo.calculations()
 
 
 
 
 
-
+    """
     def menu():
         print("1. Move to a new node")
         print("2. Robot selects new path")
@@ -80,6 +83,10 @@ def run():
         else: 
             print("Invalid choice")
 
+    
+    
+    """
+    
      
     """
     MoveModule = Movement

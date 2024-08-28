@@ -252,7 +252,7 @@ class Communication:
                         "from": "client",
                         "type": "testPlanet",
                         "payload": {
-                                    "planetName": "Chadwick" #Testplanetename einfügen
+                                    "planetName": "Ibem" #Testplanetename einfügen
                                 }
                     }
         self.send_message('explorer/217', testplanet)

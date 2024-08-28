@@ -16,6 +16,8 @@ class Odometry:
         self.current_x = start_x * coordinate_to_cm
         self.current_y = start_y * coordinate_to_cm
         self.current_viewingangle = start_orientation * (180 / math.pi)
+
+        
         self.last_node_x = self.current_x
         self.last_node_y = self.current_y
         self.last_node_viewingangle = self.current_viewingangle
