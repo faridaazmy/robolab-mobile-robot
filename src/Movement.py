@@ -79,11 +79,11 @@ class Movement:
         ki = 0.006                  #Eleminiert kleine Fehler
         kd = 0.4                    #dämpft Schwingungen
         offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
-        tp = 25                     #Basisgeschwindigkeit
+        tp = 30                     #Basisgeschwindigkeit
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 80
+        MotorSpeedMax = 90
 
         #damit Zeit zwischen Kalibrierung und line-following
         input("Drücke Enter für Start")

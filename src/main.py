@@ -55,11 +55,17 @@ def run():
     move.color_calibriation()                  #Farben kalibrieren
     time.sleep(5)                      
 
-    move.drive_to_first_vertex()               #Line-Follower bis 1.Knoten erkannt wurde
+    #ersten Knoten suchen
+    search_1st_node = True
+    while search_1st_node:
+        move.follow_line()               
+
+        if move.check_for_Vertex():
+            search_1st_node = False
 
     #ready-message
     #Startkoordinaten von Com
-    #path_select für Tiefensuche
+    #path_select fuer Tiefensuche
 
     #Tiefensuche starten
     unveiled_points = []
