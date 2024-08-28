@@ -152,9 +152,42 @@ class Movement:
 
             LastError = error
 
-            if self.check_for_Vertex():
-                break
+            self.stop_on_1st_Vertex()
+                
 
+    def stop_on_1st_Vertex(self):
+        self.color_sensor.mode = "RGB-RAW"
+        time.sleep(0.01)
+
+        currentColor = self.color_sensor.raw
+        tolerance = 20
+
+        #Vergleich der aktuellen Farbwerte mit calibrierten Werten
+        if all(abs(currentColor[i] - self.calibrations['schwarz'][i]) <= tolerance for i in range(3)):
+            #print("Schwarz")
+            pass
+        elif all(abs(currentColor[i] - self.calibrations['blau'][i]) <= tolerance for i in range(3)):
+            print("Blau erkannt")
+            self.stop_on_vertex()
+        elif all(abs(currentColor[i] - self.calibrations['rot'][i]) <= tolerance for i in range(3)):
+            print("Rot erkannt")
+            print("entered stop on vertex")
+
+            self.motor_left.stop(stop_action="brake")
+            self.motor_right.stop(stop_action="brake")
+            time.sleep(3)
+
+            self.motor_right.reset()
+            self.motor_left.reset()
+
+            print("vorwärts")
+            self.motor_left.run_direct(duty_cycle_sp=15)
+            self.motor_right.run_direct(duty_cycle_sp=15)
+            time.sleep(1.5)
+
+            self.motor_left.stop(stop_action="brake")
+            self.motor_right.stop(stop_action="brake")
+            time.sleep(3)
 
     def check_for_Vertex(self):
         self.color_sensor.mode = "RGB-RAW"

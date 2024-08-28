@@ -52,8 +52,6 @@ def run():
     Odo.Com = Com
     Com.Odo = Odo 
 
-    unveiled_points = []
-
     move.color_calibriation()                  #Farben kalibrieren
     time.sleep(5)                      
 
@@ -64,6 +62,7 @@ def run():
     #path_select für Tiefensuche
 
     #Tiefensuche starten
+    unveiled_points = []
 
     #Com.connect_to_server()                 #ready-message + Erhalten der start-infos
     #start_point = Odo.set_initial_coordinates()
