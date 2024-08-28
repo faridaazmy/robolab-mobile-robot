@@ -65,7 +65,7 @@ def run():
 
     #ready-message
     #Startkoordinaten von Com
-    #path_select für Tiefensuche
+    #path_select fuer Tiefensuche
 
     #Tiefensuche starten
     unveiled_points = []
