@@ -52,19 +52,20 @@ def run():
     Odo.Com = Com
     Com.Odo = Odo 
 
+    unveiled_points = []
+
     move.get_colors()                       #Farben kalibrieren
     time.sleep(5)
     move.follow_line()                      #linefollower bis 1.Knoten
     Com.connect_to_server()                 #ready-message + Erhalten der start-infos
+    start_point = Odo.set_initial_coordinates()
+    start_node = start_point([0], [1])
     move.search_for_paths()                 
 
     #Jetzt Tiefensuche starten
     
     """
     #"Tiefensuche"
-    start_node_x = Com.self.planet[1]               #Koordinaten aus Com für Startknoten
-    start_node_y = Com.self.planet[2]
-    start_node = (start_node_x, start_node_y)
 
     queue = [start_node]                            #Stack
     visited = set()                                 
