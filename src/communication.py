@@ -263,9 +263,9 @@ class Communication:
                              "from": "client",
                              "type": "pathSelect",
                              "payload": {
-                                        "startX": 0,
-                                        "startY": 0,
-                                        "startDirection": 0
+                                        "startX": Xs,
+                                        "startY": Ys,
+                                        "startDirection": Ds
                                         }
                         }
         
@@ -293,7 +293,6 @@ class Communication:
 
     def current_path(self, start_x, start_y, start_orientation, end_x, end_y, end_orientation, path_status):
         #TODO: MIT self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight FLEXIBEL MACHEN
-        self.Odo.send_mothership_coordinates(start_x, start_y, start_orientation, end_x, end_y, end_orientation)
         path = {
                 "from": "client",
                 "type": "path",
@@ -304,7 +303,7 @@ class Communication:
                             "endX": end_x,
                             "endY": end_y,
                             "endDirection": end_orientation,
-                            "pathStatus": 'free'      #info = free | blocked
+                            "pathStatus": path_status      #info = free | blocked
                             }
                 }
         self.send_message('planet/'+self.planet_name+'/217', path)

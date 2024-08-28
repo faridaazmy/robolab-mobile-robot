@@ -16,6 +16,9 @@ class Odometry:
         self.current_x = start_x * coordinate_to_cm
         self.current_y = start_y * coordinate_to_cm
         self.current_viewingangle = start_orientation * (180 / math.pi)
+        self.last_node_x = self.current_x
+        self.last_node_y = self.current_y
+        self.last_node_viewingangle = self.current_viewingangle
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         
@@ -41,28 +44,40 @@ class Odometry:
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         self.current_x = (self.current_x + difference_x)
         self.current_y = (self.current_y + difference_y) 
-        self.current_viewingangle = (self.current_viewingangle + alpha)
+        # new_viewingangle = self.current_viewingangle + alpha
+        # self.current_viewingangle = self.cardinal_points(new_viewingangle)
+        self.current_viewingangle =  self.current_viewingangle + alpha 
         print("current x is : " + str(self.current_x) + "\n current y is : " + 
               str(self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         
-    def send_mothership_coordinates(self, start_x, start_y, start_orientation, end_x, end_y, end_orientation):
+    def send_mothership_coordinates(self, path_status):
         coordinate_to_cm = 5
-        self.last_node_x = start_x / coordinate_to_cm
-        self.last_node_y = start_y / coordinate_to_cm
-        self.last_node_viewingangle = start_orientation / (180 / math.pi)
-        self.current_x = end_x  / coordinate_to_cm
-        self.current_y = end_y  / coordinate_to_cm
-        self.current_viewingangle = end_orientation / (180 / math.pi)
-        # call this method in current path
+        self.Com.current_path(self.last_node_x / coordinate_to_cm, self.last_node_y / coordinate_to_cm, self.last_node_viewingangle / (180 / math.pi),  
+                              self.current_x / coordinate_to_cm, self.current_y / coordinate_to_cm, self.cardinal_points(self.current_viewingangle) / (180 / math.pi), 
+                              path_status )
+        self.last_node_x = self.current_x
+        self.last_node_y = self.current_y
+        self.last_node_viewingangle = self.cardinal_points(self.current_viewingangle)
+    
 
         print("current x is : " + str(self.current_x) + "\n current y is : " + 
               str(self.current_y) + "\n current viewing angle is :" + 
-              str(self.current_viewingangle)) + "\n start x is :" + str(self.last_node_x) + "\n start y is: " + str(self.last_node_y)
+              str(self.current_viewingangle) + "\n start x is :" + str(self.last_node_x) + "\n start y is: " + str(self.last_node_y))
         
-    def cardinal_points(self):
+    def cardinal_points(self, viewing_angle):
         cardinal_points = [0, 90, 180, 270]  # North, East, South, West
+        viewing_angle = viewing_angle % 360
 
-        if self.current_viewingangle > 0 and self.current_viewingangle < 45:
+        if 0 <= viewing_angle < 45 or viewing_angle >= 315:
+            return cardinal_points[0] # North
+        elif 45 <= viewing_angle < 135:
+            return cardinal_points[1]  # East
+        elif 135 <= viewing_angle < 225:
+            return cardinal_points[2]  # South
+        elif 225 <= viewing_angle < 315:
+            return cardinal_points[3] # West
+    """
+     if self.current_viewingangle > 0 and self.current_viewingangle < 45:
             return cardinal_points[0]
         elif self.current_viewingangle >= 45 and self.current_viewingangle < 135:
             return cardinal_points[1]
@@ -73,6 +88,9 @@ class Odometry:
         elif self.current_viewingangle > 315:
             return cardinal_points[4]
 
+    
+    
+    """
         
 
         # self.left_motor = ev3.LargeMotor("outA")

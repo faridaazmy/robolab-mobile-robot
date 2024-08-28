@@ -60,13 +60,14 @@ def run():
         print("2. Robot selects new path")
         print("3. Target reached")
         print("4. Exploration complete")
+        print("5. Sent mothership coordinates")
 
     while True: 
         menu()
         choice = input("Enter your choice (1-4):")
 
         if choice == '1':
-            Com.current_path()
+            Com.current_path(0,0,0,1,2,180, "free")
         elif choice == '2':
             Com.path_select()
         elif choice == '3':
@@ -74,6 +75,8 @@ def run():
         elif choice == '4':
             Com.exploration_completed()
             break 
+        elif choice == '5':
+            Odo.send_mothership_coordinates("free")
         else: 
             print("Invalid choice")
 
