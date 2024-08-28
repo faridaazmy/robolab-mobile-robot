@@ -8,19 +8,26 @@ class Odometry:
         self.current_viewingangle = 0 #
         self.last_node_x = 0
         self.last_node_y = 0
-        self.last_node_viewingangle = 0 
+        self.last_node_viewingangle = 0
+        self.start_coordinates = [] 
         self.Com = None
+        self.Mov = None
 
     def set_initial_coordinates(self, start_x, start_y, start_orientation):
         coordinate_to_cm = 5
         self.current_x = start_x * coordinate_to_cm
         self.current_y = start_y * coordinate_to_cm
         self.current_viewingangle = start_orientation * (180 / math.pi)
-
         
         self.last_node_x = self.current_x
         self.last_node_y = self.current_y
         self.last_node_viewingangle = self.current_viewingangle
+
+        self.coordinate_x = start_x
+        self.coordinate_y = start_y 
+        self.coordinate_orientation = start_orientation
+        self.start_coordinates = [self.coordinate_x, self.coordinate_y, self.coordinate_orientation]
+        return self.start_coordinates 
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         

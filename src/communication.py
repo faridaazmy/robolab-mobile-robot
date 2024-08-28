@@ -52,6 +52,11 @@ class Communication:
         self.server_instructions = []
 
         self.Odo = None
+        self.Mov = None
+        self.planet = None 
+
+        self.path_select_response_recevied = False
+        self.From_Server_startDirection = 0 
     
     def listener(self):
         pass
@@ -109,7 +114,7 @@ class Communication:
                 self.path_weight = payload['payload']['pathWeight']
                 self.currpath = [self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight]
                 self.paths.append(self.currpath)
-                
+                self.planet.add_path(self.paths)
                 print(payload['type'] +': Xs: ' + str(self.currpath[0]) + '\nYs' + str(self.currpath[1]) + '\nDs: ' + str(self.currpath[2])
                       + '\nXe: ' + str(self.currpath[3]) + '\nYe: ' + str(self.currpath[4]) + '\nDe: ' + str(self.currpath[5])
                       + '\nPfadstatus: ' + str(self.currpath[6]) + '\n Pfadgewicht: ' + str(self.currpath[7]))
@@ -124,11 +129,11 @@ class Communication:
                         }
                     }
                 """
-                From_Server_startDirection = payload['payload']['startDirection']
-                if From_Server_startDirection != self.curr_selected_startDirection:
-                   # Robot should change direction to From_Server_startDirection
-                   # self.MoveModulePtr.MoveInDirection(From_Server_startDirection)
-                    print (payload['type'] +': From_Server_startDirection != self.curr_selected_startDirection')
+                self.From_Server_startDirection = payload['payload']['startDirection']
+                
+                print (payload['type'] +': From_Server_startDirection '+self.From_Server_startDirection)
+                self.path_select_response_recevied = True
+
 
             elif payload['type'] == 'target' :
                 """     
@@ -192,6 +197,7 @@ class Communication:
             self.client.loop_start()
             print("Loop")
             self.ready_msg()
+
     def disconnect_from_server(self):
         self.client.loop_stop()
         self.client.disconnect()
@@ -258,6 +264,7 @@ class Communication:
         self.send_message('explorer/217', testplanet)
 
     def path_select(self, Xs, Ys, Ds) :  #, Xs, Ys, Ds #Variablen von Odo bekommen--> Absprache !
+        self.path_select_response_recevied = False
         self.curr_selected_startDirection = Ds
         selectedPath ={
                              "from": "client",

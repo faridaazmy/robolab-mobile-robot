@@ -1,5 +1,5 @@
 import time
-# import ev3dev.ev3 as ev3
+import ev3dev.ev3 as ev3
 
 class Movement:
 
@@ -31,6 +31,9 @@ class Movement:
 
         #Daten along the way
         self.calibrations = {}      #Farbkalibrierung
+
+        self.Odo = None
+        self.Com = None
 
     def get_colors(self):
 
@@ -188,9 +191,27 @@ class Movement:
         self.motor_right.stop(stop_action="brake")
 
         print(paths_on_vertex)
+        # Farida:1- next part is asking user to select which path to take 
+        target_angle=int(input("Testwinkel eingeben"))
+        # we have to replace with right logic to select path 
+        # 2- after it is decided which path to take we must call Comm module with type= path_select
+        # self.com.
 
-        self.turn_to_angle(target_angle=int(input("Testwinkel eingeben")))
-
+        # 3- then you have to make this logic wait until mothership replies back in com.on_Message to  confirm or send a different path
+        # and code here must detect if it replied or not 
+        while True:
+            #3.1 check if mothership answered 
+            #  if answered recevied then break loop 
+            if self.Com.path_select_response_recevied == True :
+                break
+            #  else sleep 1 more second
+            else :
+                time.sleep(1)
+             
+        
+        #4- when we reach here it means we have an answer from mothersip on the whcih path to take
+        #   now take action of turning to the confirmed path
+        self.turn_to_angle(self.From_Server_startDirection)
 
     def round_to_nearest_angle(self, angle):
         #rundet den Winkel auf die nächsten 0, 90, 180 oder 270 auf (360 ist 0)
@@ -228,7 +249,7 @@ class Movement:
 
             self.motor_left.stop(stop_action="brake")
             self.motor_right.stop(stop_action="brake")
-            print("Hindernis erkannt!")
+            ev3.Sound.beep()
 
             time.sleep(2)
 

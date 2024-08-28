@@ -8,7 +8,7 @@ import uuid
 import signal
 
 from communication import *
-
+from Movement import *
 from odometry import Odometry
 from planet import Direction, Planet
 
@@ -43,16 +43,24 @@ def run():
 
     print("App Started")
     Odo = Odometry()
+    planet = Planet()
     Com = Communication(client, logger)
     Odo.Com = Com
     Com.Odo = Odo 
+    Mov = Movement()
+    Com.Mov = Mov 
+    Mov.Com = Com
+
+    Com.planet = planet
+    planet.Com = Com
+
     Com.connect_to_server()
     Com.set_test_planet()
     #Com.path_select(0,0, 180)
     #Odo.send_mothership_coordinates("free")
     # Com.current_path()
     Odo.calculations()
-
+    
 
 
 
