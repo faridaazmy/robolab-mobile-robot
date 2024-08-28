@@ -35,7 +35,7 @@ class Movement:
         self.Odo = None
         self.Com = None
 
-    def get_colors(self):
+    def color_calibriation(self):
 
         colors = ["schwarz", "blau", "rot"]
 
@@ -67,6 +67,9 @@ class Movement:
         self.follow_line()
 
         #return self.calibrations
+    
+    #def get_color(self):
+        #return self.calibrations
 
 
 
@@ -76,11 +79,11 @@ class Movement:
         ki = 0.006                  #Eleminiert kleine Fehler
         kd = 0.4                    #dämpft Schwingungen
         offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
-        tp = 30                     #Basisgeschwindigkeit
+        tp = 25                     #Basisgeschwindigkeit
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 100
+        MotorSpeedMax = 80
 
         #damit Zeit zwischen Kalibrierung und line-following
         input("Drücke Enter für Start")
@@ -113,7 +116,9 @@ class Movement:
 
             self.check_for_Vertex()
             self.turn_when_obstacle()
+    
 
+    
     def check_for_Vertex(self):
         self.color_sensor.mode = "RGB-RAW"
         time.sleep(0.01)
@@ -123,12 +128,13 @@ class Movement:
 
         #Vergleich der aktuellen Farbwerte mit calibrierten Werten
         if all(abs(currentColor[i] - self.calibrations['schwarz'][i]) <= tolerance for i in range(3)):
-            print("Schwarz")
+            #print("Schwarz")
+            pass
         elif all(abs(currentColor[i] - self.calibrations['blau'][i]) <= tolerance for i in range(3)):
-            print("Blau")
+            print("Blau erkannt")
             self.stop_on_vertex()
         elif all(abs(currentColor[i] - self.calibrations['rot'][i]) <= tolerance for i in range(3)):
-            print("Rot")
+            print("Rot erkannt")
             self.stop_on_vertex()
 
 
@@ -212,6 +218,8 @@ class Movement:
         #4- when we reach here it means we have an answer from mothersip on the whcih path to take
         #   now take action of turning to the confirmed path
         self.turn_to_angle(self.From_Server_startDirection)
+        return paths_on_vertex          #gibt erkannte Pfade zurueck
+    
 
     def round_to_nearest_angle(self, angle):
         #rundet den Winkel auf die nächsten 0, 90, 180 oder 270 auf (360 ist 0)

@@ -6,11 +6,13 @@ import os
 import paho.mqtt.client as mqtt
 import uuid
 import signal
+import time
 
 from communication import *
 from Movement import *
 from odometry import Odometry
 from planet import Direction, Planet
+from Movement import Movement
 
 client = None  # DO NOT EDIT
 
@@ -41,12 +43,53 @@ def run():
     # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
 
-    print("App Started")
+    print("Application Started")
     Odo = Odometry()
+    move = Movement()
     planet = Planet()
+    Odo.calculations()
     Com = Communication(client, logger)
     Odo.Com = Com
     Com.Odo = Odo 
+
+    move.color_calibriation()                  #Farben kalibrieren
+    time.sleep(5)                      
+
+    move.drive_to_first_vertex()               #Line-Follower bis 1.Knoten erkannt wurde
+
+    #ready-message
+    #Startkoordinaten von Com
+    #path_select für Tiefensuche
+
+    #Tiefensuche starten
+    unveiled_points = []
+
+    #Com.connect_to_server()                 #ready-message + Erhalten der start-infos
+    #start_point = Odo.set_initial_coordinates()
+    #start_node = start_point([0], [1])
+    #move.search_for_paths()                 
+
+    #Jetzt Tiefensuche starten
+    
+    """
+    #"Tiefensuche"
+
+    queue = [start_node]                            #Stack
+    visited = set()                                 
+
+    while queue:
+        node = queue.pop()
+        if node not in visited:
+            visited.add(node)
+        for neighbor in Planet.self.paths[node].keys():
+            if neighbor not in visited:
+                queue.append(neighbor)
+
+        #blockierten Pfad und shortest_path mit einsetzen
+    
+    """
+            
+
     Mov = Movement()
     Com.Mov = Mov 
     Mov.Com = Com
