@@ -167,7 +167,7 @@ class Planet:
             current_node = previous_node
 
         path.reverse()                                           # Umkehren um Pfad von Start zu Ziel zu erhalten
-        print(path)
+        return(path)
        #print(path)
 
 

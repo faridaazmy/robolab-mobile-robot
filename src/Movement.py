@@ -32,7 +32,7 @@ class Movement:
         #Daten along the way
         self.calibrations = {}      #Farbkalibrierung
 
-    def get_colors(self):
+    def color_calibriation(self):
 
         colors = ["schwarz", "blau", "rot"]
 
@@ -64,6 +64,9 @@ class Movement:
         self.follow_line()
 
         #return self.calibrations
+    
+    #def get_color(self):
+        #return self.calibrations
 
 
 
@@ -73,11 +76,11 @@ class Movement:
         ki = 0.006                  #Eleminiert kleine Fehler
         kd = 0.4                    #dämpft Schwingungen
         offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
-        tp = 30                     #Basisgeschwindigkeit
+        tp = 25                     #Basisgeschwindigkeit
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 100
+        MotorSpeedMax = 80
 
         #damit Zeit zwischen Kalibrierung und line-following
         input("Drücke Enter für Start")
@@ -111,6 +114,50 @@ class Movement:
             self.check_for_Vertex()
             self.turn_when_obstacle()
 
+    def drive_to_first_vertex(self):
+        kp = 0.35                   
+        ki = 0.006                 
+        kd = 0.4                    
+        offset = 24                 
+        tp = 25                     # Basis Geschwindigkeit
+        integral = 0
+        LastError = 0
+        integral_limit = 50         
+        MotorSpeedMax = 80
+
+        input("Drücke Enter für Start")
+        
+        while True:
+            if self.button.any():
+                break
+
+            LightValue = self.color_sensor.reflected_light_intensity  
+            error = LightValue - offset
+            integral = integral + error
+
+            integral = max(min(integral, integral_limit), -integral_limit)
+
+            derivate = error - LastError
+
+            Turn = (kp * error) + (ki * integral) + (kd * derivate)
+
+            speedLeft = tp + Turn
+            speedRight = tp - Turn
+
+            MotorSpeedLeft = max(min(speedLeft, MotorSpeedMax), -MotorSpeedMax)
+            MotorSpeedRight = max(min(speedRight, MotorSpeedMax), -MotorSpeedMax)
+
+            self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
+            self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
+
+            LastError = error
+
+            self.check_for_Vertex()
+
+            if self.button.any():
+                break
+        
+
     def check_for_Vertex(self):
         self.color_sensor.mode = "RGB-RAW"
         time.sleep(0.01)
@@ -120,12 +167,13 @@ class Movement:
 
         #Vergleich der aktuellen Farbwerte mit calibrierten Werten
         if all(abs(currentColor[i] - self.calibrations['schwarz'][i]) <= tolerance for i in range(3)):
-            print("Schwarz")
+            #print("Schwarz")
+            pass
         elif all(abs(currentColor[i] - self.calibrations['blau'][i]) <= tolerance for i in range(3)):
-            print("Blau")
+            print("Blau erkannt")
             self.stop_on_vertex()
         elif all(abs(currentColor[i] - self.calibrations['rot'][i]) <= tolerance for i in range(3)):
-            print("Rot")
+            print("Rot erkannt")
             self.stop_on_vertex()
 
 

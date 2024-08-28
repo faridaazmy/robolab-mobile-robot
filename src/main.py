@@ -43,7 +43,7 @@ def run():
     # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
 
-    print("App Started")
+    print("Application Started")
     Odo = Odometry()
     move = Movement()
     planet = Planet()
@@ -54,13 +54,15 @@ def run():
 
     unveiled_points = []
 
-    move.get_colors()                       #Farben kalibrieren
-    time.sleep(5)
-    move.follow_line()                      #linefollower bis 1.Knoten
-    Com.connect_to_server()                 #ready-message + Erhalten der start-infos
-    start_point = Odo.set_initial_coordinates()
-    start_node = start_point([0], [1])
-    move.search_for_paths()                 
+    move.color_calibriation()                  #Farben kalibrieren
+    time.sleep(5)                      #linefollower bis 1.Knoten erkannt wurde
+
+    move.drive_to_first_vertex()
+
+    #Com.connect_to_server()                 #ready-message + Erhalten der start-infos
+    #start_point = Odo.set_initial_coordinates()
+    #start_node = start_point([0], [1])
+    #move.search_for_paths()                 
 
     #Jetzt Tiefensuche starten
     
