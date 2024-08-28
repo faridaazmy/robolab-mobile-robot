@@ -6,11 +6,13 @@ import os
 import paho.mqtt.client as mqtt
 import uuid
 import signal
+import time
 
 from communication import *
 
 from odometry import Odometry
 from planet import Direction, Planet
+from Movement import Movement
 
 client = None  # DO NOT EDIT
 
@@ -43,50 +45,43 @@ def run():
 
     print("App Started")
     Odo = Odometry()
+    move = Movement()
+    planet = Planet()
+    Odo.calculations()
     Com = Communication(client, logger)
     Odo.Com = Com
     Com.Odo = Odo 
-    Com.connect_to_server()
-    Com.set_test_planet()
-    #Com.path_select(0,0, 180)
-    #Odo.send_mothership_coordinates("free")
-    # Com.current_path()
-    Odo.calculations()
 
+    move.get_colors()                       #Farben kalibrieren
+    time.sleep(5)
+    move.follow_line()                      #linefollower bis 1.Knoten
+    Com.connect_to_server()                 #ready-message + Erhalten der start-infos
+    move.search_for_paths()                 
 
-
-
-
-    """
-    def menu():
-        print("1. Move to a new node")
-        print("2. Robot selects new path")
-        print("3. Target reached")
-        print("4. Exploration complete")
-        print("5. Sent mothership coordinates")
-
-    while True: 
-        menu()
-        choice = input("Enter your choice (1-4):")
-
-        if choice == '1':
-            Com.current_path(0,0,0,1,2,180, "free")
-        elif choice == '2':
-            Com.path_select()
-        elif choice == '3':
-            Com.target_reached()
-        elif choice == '4':
-            Com.exploration_completed()
-            break 
-        elif choice == '5':
-            Odo.send_mothership_coordinates("free")
-        else: 
-            print("Invalid choice")
-
-    
+    #Jetzt Tiefensuche starten
     
     """
+    #"Tiefensuche"
+    start_node_x = Com.self.planet[1]               #Koordinaten aus Com für Startknoten
+    start_node_y = Com.self.planet[2]
+    start_node = (start_node_x, start_node_y)
+
+    queue = [start_node]                            #Stack
+    visited = set()                                 
+
+    while queue:
+        node = queue.pop()
+        if node not in visited:
+            visited.add(node)
+        for neighbor in Planet.self.paths[node].keys():
+            if neighbor not in visited:
+                queue.append(neighbor)
+
+        #blockierten Pfad und shortest_path mit einsetzen
     
+    """
+            
+
      
     """
     MoveModule = Movement

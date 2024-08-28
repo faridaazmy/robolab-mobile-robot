@@ -1,5 +1,5 @@
 import time
-# import ev3dev.ev3 as ev3
+import ev3dev.ev3 as ev3
 
 class Movement:
 
@@ -187,10 +187,8 @@ class Movement:
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
 
-        print(paths_on_vertex)
-
-        self.turn_to_angle(target_angle=int(input("Testwinkel eingeben")))
-
+        return paths_on_vertex          #gibt erkannte Pfade zurueck
+    
 
     def round_to_nearest_angle(self, angle):
         #rundet den Winkel auf die nächsten 0, 90, 180 oder 270 auf (360 ist 0)
@@ -228,7 +226,7 @@ class Movement:
 
             self.motor_left.stop(stop_action="brake")
             self.motor_right.stop(stop_action="brake")
-            print("Hindernis erkannt!")
+            ev3.Sound.beep()
 
             time.sleep(2)
 
