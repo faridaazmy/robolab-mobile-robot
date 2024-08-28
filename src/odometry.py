@@ -18,7 +18,7 @@ class Odometry:
         self.current_x = start_x * coordinate_to_cm
         self.current_y = start_y * coordinate_to_cm
         self.current_viewingangle = start_orientation * (180 / math.pi)
-        
+
         self.last_node_x = self.current_x
         self.last_node_y = self.current_y
         self.last_node_viewingangle = self.current_viewingangle
@@ -73,7 +73,7 @@ class Odometry:
               str(self.current_y) + "\n current viewing angle is :" + 
               str(self.current_viewingangle) + "\n start x is :" + str(self.last_node_x) + "\n start y is: " + str(self.last_node_y))
         
-    def cardinal_points(self, viewing_angle):
+    def cardinal_points(self, viewing_angle: int):
         cardinal_points = [0, 90, 180, 270]  # North, East, South, West
         viewing_angle = viewing_angle % 360
 

@@ -55,6 +55,7 @@ class Planet:
     def __init__(self):
         """ Initializes the data structure """
         self.paths = {}
+        self.Com = None
 
     # DO NOT EDIT THE METHOD SIGNATURE
     def add_path(self, start: Tuple[Node, Direction], target: Tuple[Node, Direction],
