@@ -55,9 +55,15 @@ def run():
     unveiled_points = []
 
     move.color_calibriation()                  #Farben kalibrieren
-    time.sleep(5)                      #linefollower bis 1.Knoten erkannt wurde
+    time.sleep(5)                      
 
-    move.drive_to_first_vertex()
+    move.drive_to_first_vertex()               #Line-Follower bis 1.Knoten erkannt wurde
+
+    #ready-message
+    #Startkoordinaten von Com
+    #path_select für Tiefensuche
+
+    #Tiefensuche starten
 
     #Com.connect_to_server()                 #ready-message + Erhalten der start-infos
     #start_point = Odo.set_initial_coordinates()

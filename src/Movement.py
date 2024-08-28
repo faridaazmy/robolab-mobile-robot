@@ -152,11 +152,9 @@ class Movement:
 
             LastError = error
 
-            self.check_for_Vertex()
-
-            if self.button.any():
+            if self.check_for_Vertex():
                 break
-        
+
 
     def check_for_Vertex(self):
         self.color_sensor.mode = "RGB-RAW"
