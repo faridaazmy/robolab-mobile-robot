@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 
-import ev3dev.ev3 as ev3
+# import ev3dev.ev3 as ev3
 import logging
 import os
 import paho.mqtt.client as mqtt
 import uuid
 import signal
+import time
 
-from communication import Communication
+from communication import *
+
 from odometry import Odometry
 from planet import Direction, Planet
+from Movement import Movement
 
 client = None  # DO NOT EDIT
 
@@ -21,7 +24,7 @@ def run():
     # Your script isn't able to close the client after crashing.
     global client
 
-    client_id = 'YOURGROUPID-' + str(uuid.uuid4())  # Replace YOURGROUPID with your group ID
+    client_id = '217' + str(uuid.uuid4())  # Replace YOURGROUPID with your group ID
     client = mqtt.Client(client_id=client_id,  # Unique Client-ID to recognize our program
                          clean_session=True,  # We want a clean session after disconnect or abort/crash
                          protocol=mqtt.MQTTv311  # Define MQTT protocol version
@@ -40,60 +43,65 @@ def run():
     # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
 
-    print("App Started")
+    print("Application Started")
     Odo = Odometry()
-    Planet = Planet()
-    Odo.calculations()
-    Com = Communication(client, logger)
-    Com.connect_to_server()
-    Odo.Com = Com
-    Com.Odo = Odo
+    move = Movement()
+    planet = Planet()
+    #Odo.calculations()
+    #Com = Communication(client, logger)
+    #Odo.Com = Com
+    #Com.Odo = Odo 
 
-    def menu():
-        print("1. Move to a new node")
-        print("2. Robot selects new path")
-        print("3. Target reached")
-        print("4. Exploration complete")
+    move.color_calibriation()                  #Farben kalibrieren
+    time.sleep(5)                      
 
-    # "Tiefensuche
-    start_node_x = Com.self.planet[1]       #Koordinaten aus Com fuer Startknoten (Korrektur)
-    start_node_y = Com.self.planet[2]
-    start_node = (start_node_x, start_node_y)
+    #ersten Knoten suchen
+    search_1st_node = True
+    while search_1st_node:
+        move.follow_line()               
 
-    queue = [start_node]                              #queue = Stack mit Knoten für Tiefensuche
-    visited = set()
+        if move.check_for_Vertex():
+            search_1st_node = False
 
-    while queue:                            #solange queue nicht leer
-        node = queue.pop()                  #oberstes Element des Stack wird gepopt
+    #ready-message
+    #Startkoordinaten von Com
+    #path_select für Tiefensuche
+
+    #Tiefensuche starten
+    unveiled_points = []
+
+    #Com.connect_to_server()                 #ready-message + Erhalten der start-infos
+    #start_point = Odo.set_initial_coordinates()
+    #start_node = start_point([0], [1])
+    #move.search_for_paths()                 
+
+    #Jetzt Tiefensuche starten
+    
+    """
+    #"Tiefensuche"
+
+    queue = [start_node]                            #Stack
+    visited = set()                                 
+
+    while queue:
+        node = queue.pop()
         if node not in visited:
             visited.add(node)
         for neighbor in Planet.self.paths[node].keys():
             if neighbor not in visited:
                 queue.append(neighbor)
 
-            #[...] fortsetzen
-
-            #Blockierten Pfad (weight = -1) und shortest_path für Backtracking hinzufügen
+        #blockierten Pfad und shortest_path mit einsetzen
     
-
-    while True:
-        menu()
-        choice = input("Enter your choice (1-4):")
-
-        if choice == '1':
-            Com.current_path()
-        elif choice == '2':
-            Com.path_select()
-        elif choice == '4':
-            Com.target_reached()
-        elif choice == '4':
-            Com.exploration_completed()
-            break
-        else:
-            print("Invalid choice")
+    """
             
 
-
+     
+    """
+    MoveModule = Movement
+    MoveModule.ComModulePtr = Com
+    Com.MoveModulePtr =MoveModule
+    """
 # DO NOT EDIT
 def signal_handler(sig=None, frame=None, raise_interrupt=True):
     if client and client.is_connected():
