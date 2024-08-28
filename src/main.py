@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# import ev3dev.ev3 as ev3
+import ev3dev.ev3 as ev3
 import logging
 import os
 import paho.mqtt.client as mqtt
@@ -90,9 +90,9 @@ def run():
     """
             
 
-    Mov = Movement()
-    Com.Mov = Mov 
-    Mov.Com = Com
+    
+    Com.move = move 
+    move.Com = Com
 
     Com.planet = planet
     planet.Com = Com
@@ -108,7 +108,7 @@ def run():
 
 
 
-    """
+    
     def menu():
         print("1. Move to a new node")
         print("2. Robot selects new path")
@@ -136,7 +136,7 @@ def run():
 
     
     
-    """
+    
     
      
     """
