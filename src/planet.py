@@ -4,6 +4,7 @@
 from enum import IntEnum, unique
 from typing import Optional, List, Tuple, Dict
 
+infinity = float('inf')
 
 @unique
 class Direction(IntEnum):
@@ -70,7 +71,20 @@ class Planet:
         """
 
         # YOUR CODE FOLLOWS (remove pass, please!)
-        pass
+        #Falls Startpunkt und Targetpunkt schon enthalten sind wird gepassed
+        if start in self.paths and target in self.paths:
+            pass
+
+        #Falls Startpunkt nicht in self.paths
+        if start[0] not in self.paths:
+            self.paths[start[0]] = {}                                       #leeres Dictionary für Startpunkt
+        self.paths[start[0]][start[1]] = (target[0], target[1], weight)     #tripel aus Targetpunkt, Targetdirection und Gewicht
+
+        #Falls Targetpunkt nicht in self.paths
+        if target[0] not in self.paths:
+            self.paths[target[0]] = {}                                      #leeres Dictionary für Targetpunkt
+        self.paths[target[0]][target[1]] = (start[0], start[1], weight)     #tripel aus Startpunkt, Startrichtung und Gewicht
+
 
     # DO NOT EDIT THE METHOD SIGNATURE
     def get_paths(self) -> Dict[Node, OutgoingPaths]:
@@ -94,7 +108,7 @@ class Planet:
         """
 
         # YOUR CODE FOLLOWS (remove pass, please!)
-        pass
+        return self.paths
 
     # DO NOT EDIT THE METHOD SIGNATURE
     def shortest_path(self, start: Node, target: Node) -> Optional[ShortestPath]:
@@ -110,4 +124,55 @@ class Planet:
         """
 
         # YOUR CODE FOLLOWS (remove pass, please!)
-        pass
+        #shortest path mit Dijkstra-Algorithmus
+
+        if start not in self.paths or target not in self.paths:  
+            return None
+        
+        distances = {node: infinity for node in self.paths}      # Distanzen initialisieren
+        distances[start] = 0
+        previous_nodes = {node: None for node in self.paths}     # Vorgänger für jeden Knoten
+
+        unvisited_node = list(self.paths.keys())                 # Liste für noch nicht einbezogen Knoten
+
+        while unvisited_node:
+            current_node = min(unvisited_node, key=lambda node: distances[node])     # Knoten mit der kleinsten Distanz 
+
+            if current_node == target:                           # Falls aktueller Knoten = Ziel --> break
+                break
+            if distances[current_node] == infinity:              # Falls distanz aktueller Knoten = unendlich --> break
+                break
+            unvisited_node.remove(current_node)                  # Knoten aus unvisited entfernen
+
+            # Nachbarn des aktuellen Knotens prüfen
+            for direction, (neighbor, _, weight) in self.paths[current_node].items():
+                if weight == -1:  
+                    continue
+                
+                new_distance = distances[current_node] + weight  # Distanz aktualisieren
+
+                if new_distance < distances[neighbor]:
+                    distances[neighbor] = new_distance
+                    previous_nodes[neighbor] = (current_node, direction)
+
+        if distances[target] == infinity:                        # Wenn Ziel nicht erreicht gibt es keinen Pfad
+            return None
+
+        path = []
+        current_node = target
+
+        while current_node != start:
+            previous_node, direction = previous_nodes[current_node]
+            path.append((previous_node, direction))              # Pfadliste aktualisieren
+            current_node = previous_node
+
+        path.reverse()                                           # Umkehren um Pfad von Start zu Ziel zu erhalten
+        print(path)
+       #print(path)
+
+
+        #Tiefensuche/Logik in main.py
+        
+
+    
+
