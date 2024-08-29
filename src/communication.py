@@ -151,7 +151,6 @@ class Communication:
                 targetY = payload['payload']['targetY']
                 currInstruction = [targetX, targetY]
                 self.server_instructions.append(currInstruction)
-                self.planet.target = currInstruction
                 self.planet.update_target(self.server_instructions)
 
                 """
