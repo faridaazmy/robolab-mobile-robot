@@ -196,7 +196,17 @@ class Movement:
         self.motor_right.stop(stop_action="brake")
 
         target_angle = int(input("Testwinkel eingeben:"))
-        self.turn_to_angle(target_angle)
+        if self.planet.target is not None :
+            shortest_path = self.planet.shortest_path(self.Odo.start_coordinates, self.planet.target)
+            choice = shortest_path
+    
+        while True:
+            if self.Com.path_select_response_received == True:
+                break 
+            else :
+                time.sleep(1)
+
+        self.turn_to_angle(self.Com.From_Server_startDirection)
 
         return paths_on_vertex          #gibt erkannte Pfade zurueck
     

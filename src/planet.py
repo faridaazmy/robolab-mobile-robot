@@ -56,6 +56,7 @@ class Planet:
         """ Initializes the data structure """
         self.paths = {}
         self.Com = None
+        self.target = None
 
     # DO NOT EDIT THE METHOD SIGNATURE
     def add_path(self, start: Tuple[Node, Direction], target: Tuple[Node, Direction],
@@ -85,6 +86,15 @@ class Planet:
         if target[0] not in self.paths:
             self.paths[target[0]] = {}                                      #leeres Dictionary für Targetpunkt
         self.paths[target[0]][target[1]] = (start[0], start[1], weight)     #tripel aus Startpunkt, Startrichtung und Gewicht
+
+    
+    def update_target(self, server_instructions):
+        if server_instructions:
+            self.target = server_instructions.pop(0)
+            return self.target
+        else:
+            print("No more targets in the list.")
+
 
 
     # DO NOT EDIT THE METHOD SIGNATURE

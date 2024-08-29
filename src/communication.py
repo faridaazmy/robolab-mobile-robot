@@ -82,6 +82,7 @@ class Communication:
                 start_orientation = payload['payload']['startOrientation']
                 self.planet = [planet_name, start_x, start_y, start_orientation]
                 self.Odo.set_initial_coordinates(start_x, start_y, start_orientation)
+
                 
                 self.client.subscribe('planet/'+ self.planet_name +'/217')
                 print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet[0]) + "\n Startkoordinate X  : " + str(self.planet[1]) +
@@ -132,7 +133,7 @@ class Communication:
                 self.From_Server_startDirection = payload['payload']['startDirection']
                 
                 print (payload['type'] +': From_Server_startDirection '+self.From_Server_startDirection)
-                self.path_select_response_recevied = True
+                self.path_select_response_received = True
 
 
             elif payload['type'] == 'target' :
@@ -150,6 +151,8 @@ class Communication:
                 targetY = payload['payload']['targetY']
                 currInstruction = [targetX, targetY]
                 self.server_instructions.append(currInstruction)
+                self.planet.target = currInstruction
+                self.planet.update_target(self.server_instructions)
 
                 """
                   Call planet method to the robot the order to travel to the specified coordinates using the shortest route , 
@@ -264,7 +267,7 @@ class Communication:
         self.send_message('explorer/217', testplanet)
 
     def path_select(self, Xs, Ys, Ds) :  #, Xs, Ys, Ds #Variablen von Odo bekommen--> Absprache !
-        self.path_select_response_recevied = False
+        self.path_select_response_received = False
         self.curr_selected_startDirection = Ds
         selectedPath ={
                              "from": "client",
