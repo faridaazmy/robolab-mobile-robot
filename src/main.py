@@ -42,31 +42,7 @@ def run():
 
     # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
-
-    print("Application Started")
-    Odo = Odometry()
-    move = Movement()
-    planet = Planet()
-    #Odo.calculations()
-    #Com = Communication(client, logger)
-    #Odo.Com = Com
-    #Com.Odo = Odo 
-
-    move.color_calibriation()                  #Farben kalibrieren
-    time.sleep(5)                      
-
-    #ersten Knoten suchen
-    search_1st_node = True
-    while search_1st_node:
-        move.follow_line()               
-
-        if move.check_for_Vertex():
-            search_1st_node = False
-
-    #ready-message
-    #Startkoordinaten von Com
-    #path_select für Tiefensuche
-
+    #Tiefensuche
     def dfs(node, visited):
         visited.add(node)
 
@@ -98,39 +74,33 @@ def run():
                 move.turn_to_angle(step_direction)
                 move.follow_line()
 
-    start_node = Odo.set_initial_coordinates() 
-    dfs(start_node, set())
+    print("Application Started")
+    Odo = Odometry()
+    move = Movement()
+    planet = Planet()
+    #Odo.calculations()
+    #Com = Communication(client, logger)
+    #Odo.Com = Com
+    #Com.Odo = Odo 
+
+    move.color_calibriation()                  #Farben kalibrieren
+
+    #zum ersten Knoten fahren
+    move.follow_line_to_1st()
+
+    #ready-message
+
+    time.sleep(3)
+    move.stop_on_vertex()
+    move.follow_line()    
 
 
-    #Tiefensuche starten
-    
+    #start_node = Odo.set_initial_coordinates() 
+    #dfs(start_node, set())                                  Erkundung-Logik
 
-    #Com.connect_to_server()                 #ready-message + Erhalten der start-infos
-    #start_point = Odo.set_initial_coordinates()
-    #start_node = start_point([0], [1])
-    #move.search_for_paths()                 
+    #Startkoordinaten von Com
+    #path_select für Tiefensuche                
 
-    #Jetzt Tiefensuche starten
-
-
-    
-    """
-    #"Tiefensuche"
-
-    queue = [start_node]                            #Stack
-    visited = set()                                 
-
-    while queue:
-        node = queue.pop()
-        if node not in visited:
-            visited.add(node)
-        for neighbor in Planet.self.paths[node].keys():
-            if neighbor not in visited:
-                queue.append(neighbor)
-
-        #blockierten Pfad und shortest_path mit einsetzen
-    
-    """
             
 
      
