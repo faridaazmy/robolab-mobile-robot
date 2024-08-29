@@ -82,7 +82,7 @@ class Movement:
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 100
+        MotorSpeedMax = 150
 
         #damit Zeit zwischen Kalibrierung und line-following
         input("Drücke Enter für Start")
