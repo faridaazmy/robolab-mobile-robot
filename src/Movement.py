@@ -1,6 +1,8 @@
 import time
 import ev3dev.ev3 as ev3
 
+#Spannungsunabhängig speed_sp statt duty_cycle ausprobieren
+
 class Movement:
 
     def __init__(self):
@@ -72,15 +74,15 @@ class Movement:
 
     def follow_line(self):
 
-        kp = 0.35                   #wie Roboter auf Fehler reagiert
-        ki = 0.006                  #Eleminiert kleine Fehler
+        kp = 0.35                   #wie Roboter auf Fehler reagiert        
+        ki = 0.006                  #Eleminiert kleine Fehler                    
         kd = 0.4                    #dämpft Schwingungen
         offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
         tp = 30                     #Basisgeschwindigkeit
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 90
+        MotorSpeedMax = 100
 
         #damit Zeit zwischen Kalibrierung und line-following
         input("Drücke Enter für Start")
@@ -143,8 +145,11 @@ class Movement:
         self.motor_right.reset()
         self.motor_left.reset()
 
-        self.motor_left.run_direct(duty_cycle_sp=20)
-        self.motor_right.run_direct(duty_cycle_sp=20)
+        self.motor_right.reset()
+        self.motor_left.reset()
+
+        self.motor_left.run_direct(duty_cycle_sp=25)
+        self.motor_right.run_direct(duty_cycle_sp=25)
         time.sleep(1.5)
 
         self.motor_left.stop(stop_action="brake")
