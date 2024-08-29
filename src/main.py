@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import ev3dev.ev3 as ev3
+# import ev3dev.ev3 as ev3
 import logging
 import os
 import paho.mqtt.client as mqtt
@@ -9,7 +9,7 @@ import signal
 import time
 
 from communication import *
-from Movement import *
+
 from odometry import Odometry
 from planet import Direction, Planet
 from Movement import Movement
@@ -47,10 +47,10 @@ def run():
     Odo = Odometry()
     move = Movement()
     planet = Planet()
-    Odo.calculations()
-    Com = Communication(client, logger)
-    Odo.Com = Com
-    Com.Odo = Odo 
+    #Odo.calculations()
+    #Com = Communication(client, logger)
+    #Odo.Com = Com
+    #Com.Odo = Odo 
 
     move.color_calibriation()                  #Farben kalibrieren
     time.sleep(5)                      
@@ -65,10 +65,45 @@ def run():
 
     #ready-message
     #Startkoordinaten von Com
-    #path_select fuer Tiefensuche
+    #path_select für Tiefensuche
+
+    def dfs(node, visited):
+        visited.add(node)
+
+        paths = move.search_for_paths()
+
+        for direction in paths:
+            move.turn_to_angle(direction)
+            move.follow_line()
+            if move.check_for_Vertex():
+                next_node = Odo.current_position()  #current position 
+
+                if next_node not in visited:
+                    # Add path to planet 
+                    planet.add_path((node, direction), (next_node, (direction + 180) % 360), """weigth""")
+                    dfs(next_node, visited)
+                else:
+                    # Falls Knoten schon besucht... zurück mit shortest_path
+                    shortest_path = planet.shortest_path(next_node, node)
+                    for step_node, step_direction in shortest_path:
+                        move.turn_to_angle(step_direction)
+                        move.follow_line()
+                    return
+
+        # wenn alle pfade erkundet sind fahren wir zum vorgänger zurück mit dem shortest_path
+        previous_node = Odo.previous_position()
+        if previous_node:
+            shortest_path = planet.shortest_path(node, previous_node)
+            for step_node, step_direction in shortest_path:
+                move.turn_to_angle(step_direction)
+                move.follow_line()
+
+    start_node = Odo.set_initial_coordinates() 
+    dfs(start_node, set())
+
 
     #Tiefensuche starten
-    unveiled_points = []
+    
 
     #Com.connect_to_server()                 #ready-message + Erhalten der start-infos
     #start_point = Odo.set_initial_coordinates()
@@ -76,6 +111,8 @@ def run():
     #move.search_for_paths()                 
 
     #Jetzt Tiefensuche starten
+
+
     
     """
     #"Tiefensuche"
@@ -96,54 +133,6 @@ def run():
     """
             
 
-    
-    Com.move = move 
-    move.Com = Com
-
-    Com.planet = planet
-    planet.Com = Com
-
-    Com.connect_to_server()
-    Com.set_test_planet()
-    #Com.path_select(0,0, 180)
-    #Odo.send_mothership_coordinates("free")
-    # Com.current_path()
-    Odo.calculations()
-    
-
-
-
-
-    
-    def menu():
-        print("1. Move to a new node")
-        print("2. Robot selects new path")
-        print("3. Target reached")
-        print("4. Exploration complete")
-        print("5. Sent mothership coordinates")
-
-    while True: 
-        menu()
-        choice = input("Enter your choice (1-4):")
-
-        if choice == '1':
-            Com.current_path(0,0,0,1,2,180, "free")
-        elif choice == '2':
-            Com.path_select()
-        elif choice == '3':
-            Com.target_reached()
-        elif choice == '4':
-            Com.exploration_completed()
-            break 
-        elif choice == '5':
-            Odo.send_mothership_coordinates("free")
-        else: 
-            print("Invalid choice")
-
-    
-    
-    
-    
      
     """
     MoveModule = Movement
