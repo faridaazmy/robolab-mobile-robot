@@ -63,7 +63,7 @@ class Movement:
 
             print(f"Kalibrierung für die Farbe {color} abgeschlossen: {averaged_measurement}")
             print(self.calibrations)
-        self.follow_line()
+        #self.follow_line()
 
         #return self.calibrations
     
@@ -116,6 +116,76 @@ class Movement:
             self.check_for_Vertex()
             self.turn_when_obstacle()
 
+    def follow_line_to_1st(self):
+
+        kp = 0.35                   #wie Roboter auf Fehler reagiert        
+        ki = 0.006                  #Eleminiert kleine Fehler                    
+        kd = 0.4                    #dämpft Schwingungen
+        offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
+        tp = 30                     #Basisgeschwindigkeit
+        integral = 0
+        LastError = 0
+        integral_limit = 50       #Damit Integral nicht explodiert
+        MotorSpeedMax = 100
+
+        #damit Zeit zwischen Kalibrierung und line-following
+        input("Drücke Enter für Start")
+
+        while True:
+
+            if self.button.any():
+                break
+            LightValue = self.color_sensor.reflected_light_intensity                    #0-100
+            error = LightValue - offset
+            integral = integral + error
+
+            #Limit, da Integral sonst zu hoch dreht
+            integral = max(min(integral, integral_limit), -integral_limit)
+
+            derivate = error - LastError
+
+            Turn = (kp * error) + (ki * integral) + (kd * derivate)
+
+            speedLeft = tp + Turn
+            speedRight= tp - Turn
+
+            MotorSpeedLeft = max(min(speedLeft, MotorSpeedMax), -MotorSpeedMax)
+            MotorSpeedRight = max(min(speedRight, MotorSpeedMax), -MotorSpeedMax)
+
+            self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
+            self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
+
+            LastError = error
+
+            self.color_sensor.mode = "RGB-RAW"
+            time.sleep(0.01)
+
+            currentColor = self.color_sensor.raw
+            tolerance = 20
+
+            #Vergleich der aktuellen Farbwerte mit calibrierten Werten
+            if all(abs(currentColor[i] - self.calibrations['schwarz'][i]) <= tolerance for i in range(3)):
+            #print("Schwarz")
+                pass
+            elif all(abs(currentColor[i] - self.calibrations['blau'][i]) <= tolerance for i in range(3)):
+                print("ersten Knoten erkannt")
+                self.motor_left.stop(stop_action="brake")
+                self.motor_right.stop(stop_action="brake")
+                self.motor_right.reset()
+                self.motor_left.reset()
+                break
+            
+
+            elif all(abs(currentColor[i] - self.calibrations['rot'][i]) <= tolerance for i in range(3)):
+                print("ersten Knoten erkannt")
+                self.motor_left.stop(stop_action="brake")
+                self.motor_right.stop(stop_action="brake")
+                self.motor_right.reset()
+                self.motor_left.reset()
+                break
+
+            self.turn_when_obstacle()
+
     def check_for_Vertex(self):
         self.color_sensor.mode = "RGB-RAW"
         time.sleep(0.01)
@@ -130,10 +200,11 @@ class Movement:
         elif all(abs(currentColor[i] - self.calibrations['blau'][i]) <= tolerance for i in range(3)):
             print("Blau erkannt")
             self.stop_on_vertex()
+
         elif all(abs(currentColor[i] - self.calibrations['rot'][i]) <= tolerance for i in range(3)):
             print("Rot erkannt")
             self.stop_on_vertex()
-
+    
 
     def stop_on_vertex(self):
         print("entered stop on vertex")
@@ -148,8 +219,11 @@ class Movement:
         self.motor_right.reset()
         self.motor_left.reset()
 
-        self.motor_left.run_direct(duty_cycle_sp=25)
-        self.motor_right.run_direct(duty_cycle_sp=25)
+        self.motor_left.reset()
+        self.motor_left.reset()
+
+        self.motor_left.run_direct(duty_cycle_sp=20)
+        self.motor_right.run_direct(duty_cycle_sp=20)
         time.sleep(1.5)
 
         self.motor_left.stop(stop_action="brake")
@@ -196,17 +270,7 @@ class Movement:
         self.motor_right.stop(stop_action="brake")
 
         target_angle = int(input("Testwinkel eingeben:"))
-        if self.planet.target is not None :
-            shortest_path = self.planet.shortest_path(self.Odo.start_coordinates, self.planet.target)
-            choice = shortest_path
-    
-        while True:
-            if self.Com.path_select_response_received == True:
-                break 
-            else :
-                time.sleep(1)
-
-        self.turn_to_angle(self.Com.From_Server_startDirection)
+        self.turn_to_angle(target_angle)
 
         return paths_on_vertex          #gibt erkannte Pfade zurueck
     
