@@ -4,6 +4,8 @@
 from enum import IntEnum, unique
 from typing import Optional, List, Tuple, Dict
 
+
+
 infinity = float('inf')
 
 @unique
@@ -57,6 +59,7 @@ class Planet:
         self.paths = {}
         self.Com = None
         self.target = None
+
 
     # DO NOT EDIT THE METHOD SIGNATURE
     def add_path(self, start: Tuple[Node, Direction], target: Tuple[Node, Direction],
@@ -130,7 +133,7 @@ class Planet:
             shortest_path((0,0), (2,2)) returns: [((0, 0), Direction.EAST), ((1, 0), Direction.NORTH)]
             shortest_path((0,0), (1,2)) returns: None
         :param start: 2-Tuple
-        :param target: 2-Tuple
+        :param target: 2-Tuples
         :return: None, List[] or List[Tuple[Tuple[int, int], Direction]]
         """
 

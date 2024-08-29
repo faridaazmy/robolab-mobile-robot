@@ -49,11 +49,17 @@ class TestRoboLabPlanet(unittest.TestCase):
         # Initialize your data structure here
         self.planet = Planet()
         # self.planet.add_path(...)
+        self.planet.add_path(((5, 0), Direction.NORTH), ((5, 1), Direction.SOUTH), 2)
+        self.planet.add_path(((5, 1), Direction.NORTH), ((5, 2), Direction.SOUTH), 2)
+        self.planet.add_path(((5, 2), Direction.WEST), ((5, 3), Direction.SOUTH), 7)
+        self.planet.add_path(((5, 2), Direction.EAST), ((6, 3), Direction.SOUTH), 4)
+        self.planet.add_path(((6, 3), Direction.WEST), ((5, 3), Direction.WEST), 2)
 
     def test_integrity(self):
         """
         This test should check that the dictionary returned by "planet.get_paths()" matches the expected structure
         """
+        self.planet.get_paths()
         self.fail('implement me!')
 
     def test_empty_planet(self):
