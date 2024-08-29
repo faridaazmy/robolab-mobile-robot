@@ -1,6 +1,8 @@
 import time
 import ev3dev.ev3 as ev3
 
+#Spannungsunabhängig speed_sp statt duty_cycle ausprobieren
+
 class Movement:
 
     def __init__(self):
@@ -31,9 +33,6 @@ class Movement:
 
         #Daten along the way
         self.calibrations = {}      #Farbkalibrierung
-
-        self.Odo = None
-        self.Com = None
 
     def color_calibriation(self):
 
@@ -75,15 +74,15 @@ class Movement:
 
     def follow_line(self):
 
-        kp = 0.35                   #wie Roboter auf Fehler reagiert
-        ki = 0.006                  #Eleminiert kleine Fehler
+        kp = 0.35                   #wie Roboter auf Fehler reagiert        
+        ki = 0.006                  #Eleminiert kleine Fehler                    
         kd = 0.4                    #dämpft Schwingungen
         offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
         tp = 30                     #Basisgeschwindigkeit
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 90
+        MotorSpeedMax = 100
 
         #damit Zeit zwischen Kalibrierung und line-following
         input("Drücke Enter für Start")
@@ -116,9 +115,7 @@ class Movement:
 
             self.check_for_Vertex()
             self.turn_when_obstacle()
-    
 
-    
     def check_for_Vertex(self):
         self.color_sensor.mode = "RGB-RAW"
         time.sleep(0.01)
@@ -143,19 +140,21 @@ class Movement:
 
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
-        time.sleep(3)
+        time.sleep(2)
 
         self.motor_right.reset()
         self.motor_left.reset()
 
-        print("vorwärts")
-        self.motor_left.run_direct(duty_cycle_sp=15)
-        self.motor_right.run_direct(duty_cycle_sp=15)
+        self.motor_right.reset()
+        self.motor_left.reset()
+
+        self.motor_left.run_direct(duty_cycle_sp=25)
+        self.motor_right.run_direct(duty_cycle_sp=25)
         time.sleep(1.5)
 
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
-        time.sleep(3)
+        time.sleep(2)
 
 
         self.search_for_paths()
@@ -175,8 +174,8 @@ class Movement:
 
         #Drehung um 360°
         while abs(self.gyro.angle - start_angle) < 360:
-            self.motor_left.run_direct(duty_cycle_sp=-20)
-            self.motor_right.run_direct(duty_cycle_sp=20)
+            self.motor_left.run_direct(duty_cycle_sp=20)
+            self.motor_right.run_direct(duty_cycle_sp=-20)
 
             #Abgehende Pfade Checken
             self.color_sensor.mode = "RGB-RAW"
@@ -186,7 +185,7 @@ class Movement:
             #Toleranz für Schwarz
             tolerance = 20
             if all(abs(current_rgb_val[i] - self.calibrations['schwarz'][i]) <= tolerance for i in range(3)):
-                current_angle = self.gyro.angle - start_angle
+                current_angle = start_angle - self.gyro.angle
                 right_angle = self.round_to_nearest_angle(current_angle)
 
                 if right_angle not in paths_on_vertex:
@@ -196,28 +195,9 @@ class Movement:
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
 
-        print(paths_on_vertex)
-        # Farida:1- next part is asking user to select which path to take 
-        target_angle=int(input("Testwinkel eingeben"))
-        # we have to replace with right logic to select path 
-        # 2- after it is decided which path to take we must call Comm module with type= path_select
-        # self.com.
+        target_angle = int(input("Testwinkel eingeben:"))
+        self.turn_to_angle(target_angle)
 
-        # 3- then you have to make this logic wait until mothership replies back in com.on_Message to  confirm or send a different path
-        # and code here must detect if it replied or not 
-        while True:
-            #3.1 check if mothership answered 
-            #  if answered recevied then break loop 
-            if self.Com.path_select_response_recevied == True :
-                break
-            #  else sleep 1 more second
-            else :
-                time.sleep(1)
-             
-        
-        #4- when we reach here it means we have an answer from mothersip on the whcih path to take
-        #   now take action of turning to the confirmed path
-        self.turn_to_angle(self.From_Server_startDirection)
         return paths_on_vertex          #gibt erkannte Pfade zurueck
     
 
@@ -237,9 +217,9 @@ class Movement:
         start_angle = self.gyro.angle
 
         #Drehen, bis target_angle erreicht ist
-        while abs(self.gyro.angle - start_angle) < target_angle:
-            self.motor_left.run_direct(duty_cycle_sp=-20)
-            self.motor_right.run_direct(duty_cycle_sp=20)
+        while abs(start_angle - self.gyro.angle) < target_angle:
+            self.motor_left.run_direct(duty_cycle_sp=20)
+            self.motor_right.run_direct(duty_cycle_sp=-20)
 
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
@@ -248,7 +228,7 @@ class Movement:
         self.sensor_ultra.mode = 'US-DIST-CM'
 
         #Max-Abstand zum Hinderniss
-        distanceBeforObstacle = 5
+        distanceBeforObstacle = 7
 
         #tatsächliche Distanz
         distance = self.sensor_ultra.distance_centimeters
@@ -257,7 +237,11 @@ class Movement:
 
             self.motor_left.stop(stop_action="brake")
             self.motor_right.stop(stop_action="brake")
-            ev3.Sound.beep()
+            i = 0
+            while i <= 2:
+                ev3.Sound.beep()
+                time.sleep(0.25)
+                i+=1
 
             time.sleep(2)
 
@@ -269,6 +253,7 @@ class Movement:
             self.motor_right.stop(stop_action="brake")
 
             self.turn_to_angle(180)
+            time.sleep(2)
 
     def alignt_on_vertex(self):
 
