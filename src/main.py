@@ -79,7 +79,7 @@ def run():
     move = Movement()
     planet = Planet()
     #Odo.calculations()
-    #Com = Communication(client, logger)
+    Com = Communication(client, logger)
     #Odo.Com = Com
     #Com.Odo = Odo 
 
@@ -87,12 +87,14 @@ def run():
 
     #zum ersten Knoten fahren
     move.follow_line_to_1st()
-
+    Com.connect_to_server()
     #ready-message
 
     time.sleep(3)
     move.stop_on_vertex()
     move.follow_line()    
+
+
 
 
     #start_node = Odo.set_initial_coordinates() 
