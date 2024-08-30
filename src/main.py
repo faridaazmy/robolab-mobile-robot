@@ -13,6 +13,7 @@ from communication import *
 from odometry import Odometry
 from planet import Direction, Planet
 from Movement import Movement
+from communication import Communication
 
 client = None  # DO NOT EDIT
 
@@ -82,11 +83,12 @@ def run():
     Com = Communication(client, logger)
     #Odo.Com = Com
     #Com.Odo = Odo 
-
+    unveiled_nodes = []
     move.color_calibriation()                  #Farben kalibrieren
 
     #zum ersten Knoten fahren
     move.follow_line_to_1st()
+<<<<<<< HEAD
     Com.connect_to_server()
     #ready-message
 
@@ -104,6 +106,48 @@ def run():
     #path_select für Tiefensuche                
 
             
+=======
+    time.sleep(3)
+
+    #ready-message und Start-Infos bekommen mit folgendem Methodenaufruf
+    Com.connect_to_server()   
+    #Com.on_message()      
+
+    time.sleep(3)
+    #start_node = von communication
+    #unveiled_nodes.append(start_node)
+
+    #path_select für Tiefensuche   
+    #dfs(start_node, set())
+    while True:
+        move.turn_when_obstacle
+
+    # if Richtung vorgegeben(Direction):
+        # move.motor_left.run_direct(duty_cycle_sp=20)
+        # move.motor_right.run_direct(duty_cycle_sp=20)
+        # move.turn_to_angle(Direction)
+        # move.follow_line_to_1st()
+        # Com.send_current_position()
+        # Knoten in unveiled speichern
+        # erkundeten Pfad in Planet.add_path()
+    # else:
+        # move.stop_on_vertex
+        # move.search_for_paths()
+        # unexplored_directions = [move.paths_on_vertex]
+        # angle_to_explore = (min(unexplored_directions))
+        # move.turn_to_angle(angle_to_explore)
+        # unexplored_directions.remove(angle_to_explore)
+        # move.follow_line_to_1st()
+        # Com.send_current_position()
+        # Knoten in unveiled speichern
+        # erkundeten Pfad in Planet.add_path()
+    
+    # if odo.current_position = target:
+        # com.target_reached()
+        # break
+
+
+>>>>>>> 918f33a (Main-Ansatz)
 
      
     """
