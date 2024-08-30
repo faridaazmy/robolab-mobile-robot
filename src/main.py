@@ -44,37 +44,6 @@ def run():
     # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
     #Tiefensuche
-    def dfs(node, visited):
-        visited.add(node)
-
-        paths = move.search_for_paths()
-
-        for direction in paths:
-            move.turn_to_angle(direction)
-            move.follow_line()
-            if move.check_for_Vertex():
-                next_node = Odo.current_position()  #current position 
-
-                if next_node not in visited:
-                    # Add path to planet 
-                    planet.add_path((node, direction), (next_node, (direction + 180) % 360), """weigth""")  #Weight vom Mutterschiff
-                    dfs(next_node, visited)
-                else:
-                    # Falls Knoten schon besucht... zurück mit shortest_path
-                    shortest_path = planet.shortest_path(next_node, node)
-                    for step_direction in shortest_path:
-                        move.turn_to_angle(step_direction)
-                        move.follow_line()
-                    return
-
-        # wenn alle pfade erkundet sind fahren wir zum vorgänger zurück mit dem shortest_path
-        previous_node = Odo.previous_position()
-        if previous_node:
-            shortest_path = planet.shortest_path(node, previous_node)
-            for step_direction in shortest_path:
-                move.turn_to_angle(step_direction)
-                move.follow_line()
-
     print("Application Started")
     Odo = Odometry()
     move = Movement()
@@ -120,9 +89,9 @@ def run():
             path_to_target = Planet.shortest_path((Com.current_x, Com.current_y), (Com.targetX, Com.targetY))
 
             if path_to_target == None:
-                next_direction = explore()
-                if explore() == None:
-                    Com.exploration_complete()
+                next_direction = explore()      
+                if explore() == None:           #self
+                    Com.exploration_complete()  #self
             elif path_to_target == []:
                 #target_reached
                 Com.target_reached()
