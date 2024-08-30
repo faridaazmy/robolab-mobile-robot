@@ -159,6 +159,7 @@ class Movement:
             LastError = error
 
             self.check_for_Vertex()
+
             self.turn_when_obstacle()
 
     def send_ticks_for_odo(self):
@@ -239,7 +240,7 @@ class Movement:
                 self.motor_right.reset()
                 self.motor_left.reset()
                 break
-
+            
             self.turn_when_obstacle()
 
     def check_for_Vertex(self):
@@ -279,22 +280,13 @@ class Movement:
         self.motor_left.reset()
         self.motor_left.reset()
 
-        self.motor_left.run_direct(duty_cycle_sp=20)
-        self.motor_right.run_direct(duty_cycle_sp=20)
-        time.sleep(1.5)
-
-        self.motor_left.stop(stop_action="brake")
-        self.motor_right.stop(stop_action="brake")
-        time.sleep(2)
-        self.send_ticks_for_odo()
-
-
         self.search_for_paths()
 
 
 
     def search_for_paths(self):
         print("search for paths")
+
         paths_on_vertex = []
 
         #Gyro in Nullstellung

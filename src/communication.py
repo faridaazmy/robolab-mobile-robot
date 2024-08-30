@@ -85,8 +85,8 @@ class Communication:
 
                 
                 self.client.subscribe('planet/'+ self.planet_name +'/217')
-                print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet_name) + "\n Startkoordinate X  : " + str(self.start_x) +
-                  " \nStartkoordinate Y : " + str(self.start_y) + "\nZiel:" + str(self.start_direction))
+                print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet_name) + "\n Startkoordinate X  : " + str(self.current_x) +
+                  " \nStartkoordinate Y : " + str(self.current_y) + "\nZiel:" + str(self.orientation))
 
             elif payload['type'] == 'path' or payload['type'] == 'pathUnveiled':
                 """

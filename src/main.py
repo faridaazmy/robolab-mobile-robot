@@ -83,11 +83,11 @@ def run():
             ((com.orientation + path + 180) % 360)
             direction = (com.orientation + path) % 360
 
-            interesting_nodes.append((com.current_x, com.current_y, direction))
+            interesting_nodes.append((com.current_x, com.current_y, direction)) 
 
 
         for node in interesting_nodes:
-            if node[2] in planet.get_paths().get((node[0], node[1]), default = []):
+            if node[2] in planet.get_paths().get((node[0], node[1]), []):
                 interesting_nodes.remove(node)
         print(interesting_nodes)
 
