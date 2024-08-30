@@ -60,11 +60,11 @@ class Odometry:
               str(self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         return (self.current_x,self.current_y)
 
-    def send_mothership_coordinates(self, path_status):
+    def send_mothership_coordinates(self):
         coordinate_to_cm = 5
         self.Com.current_path(self.last_node_x / coordinate_to_cm, self.last_node_y / coordinate_to_cm, self.last_node_viewingangle / (180 / math.pi),  
                               self.current_x / coordinate_to_cm, self.current_y / coordinate_to_cm, self.cardinal_points(self.current_viewingangle) / (180 / math.pi), 
-                              path_status )
+                              "free" )
         self.last_node_x = self.current_x
         self.last_node_y = self.current_y
         self.last_node_viewingangle = self.cardinal_points(self.current_viewingangle)

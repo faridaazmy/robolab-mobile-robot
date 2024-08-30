@@ -44,18 +44,19 @@ class Communication:
         self.client.on_connect = self.on_connect
 
         self.planet_name = " "
-        self.planet = []
         self.paths = []
         self.curr_selected_startDirection =0
         self.currpath = []
         self.server_instructions = []
+        self.targetX = None 
+        self.targetY = None
 
         self.Odo = None
         self.Mov = None
         self.planet = None 
 
         self.path_select_response_recevied = False
-        self.From_Server_startDirection = 0 
+        self.selected_startDirection = 0 
     
     def listener(self):
         pass
@@ -75,18 +76,17 @@ class Communication:
         self.logger.debug(json.dumps(payload, indent=2))
         print("message received")
         if payload['from'] == 'server':
-            if payload['type'] == 'planet':
-                planet_name = payload['payload']['planetName']
-                start_x = payload['payload']['startX']
-                start_y = payload['payload']['startY']
-                start_orientation = payload['payload']['startOrientation']
-                self.planet = [planet_name, start_x, start_y, start_orientation]
-                self.Odo.set_initial_coordinates(start_x, start_y, start_orientation)
+            if payload['type'] == 'planet': 
+                self.planet_name = payload['payload']['planetName']
+                self.current_x = payload['payload']['startX']
+                self.current_y = payload['payload']['startY']
+                self.orientation = payload['payload']['startOrientation']
+                self.Odo.set_initial_coordinates(self.current_x, self.current_y, self.orientation)
 
                 
                 self.client.subscribe('planet/'+ self.planet_name +'/217')
-                print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet[0]) + "\n Startkoordinate X  : " + str(self.planet[1]) +
-                  " \nStartkoordinate Y : " + str(self.planet[2]) + "\nZiel:" + str(self.planet[3]))
+                print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet_name) + "\n Startkoordinate X  : " + str(self.start_x) +
+                  " \nStartkoordinate Y : " + str(self.start_y) + "\nZiel:" + str(self.start_direction))
 
             elif payload['type'] == 'path' or payload['type'] == 'pathUnveiled':
                 """
@@ -119,6 +119,10 @@ class Communication:
                 print(payload['type'] +': Xs: ' + str(self.currpath[0]) + '\nYs' + str(self.currpath[1]) + '\nDs: ' + str(self.currpath[2])
                       + '\nXe: ' + str(self.currpath[3]) + '\nYe: ' + str(self.currpath[4]) + '\nDe: ' + str(self.currpath[5])
                       + '\nPfadstatus: ' + str(self.currpath[6]) + '\n Pfadgewicht: ' + str(self.currpath[7]))
+                if payload['type'] == 'path':
+                    self.current_x = self.end_x
+                    self.current_y = self.end_y
+                    self.orientation = (self.end_direction + 180) % 360
 
             elif payload['type'] == 'pathSelect':
                 """
@@ -130,9 +134,9 @@ class Communication:
                         }
                     }
                 """
-                self.From_Server_startDirection = payload['payload']['startDirection']
-                
-                print (payload['type'] +': From_Server_startDirection '+self.From_Server_startDirection)
+                self.selected_startDirection = payload['payload']['startDirection']
+                # if self.selected_startDirection not equal to what i sent
+                print (payload['type'] +': From_Server_startDirection '+self.selected_startDirection)
                 self.path_select_response_received = True
 
 
@@ -147,9 +151,9 @@ class Communication:
                     }
                 }
                 """
-                targetX = payload['payload']['targetX']
-                targetY = payload['payload']['targetY']
-                currInstruction = [targetX, targetY]
+                self.targetX = payload['payload']['targetX']
+                self.targetY = payload['payload']['targetY']
+                currInstruction = [self.targetX, self.targetY]
                 self.server_instructions.append(currInstruction)
                 self.planet.update_target(self.server_instructions)
 
@@ -161,7 +165,7 @@ class Communication:
                   successful planet exploration.
                 """
                 # self.PlantModulePtr.NotifyNewInstructionReceivedFromServer(currInstruction)
-                print(payload['type']+': targetX : ' + targetX + "\n targetY  : " + targetY)
+                print(payload['type']+': targetX : ' + self.targetX + "\n targetY  : " + self.targetY)
 
             elif payload['type'] == 'done':
                 """
@@ -267,7 +271,7 @@ class Communication:
 
     def path_select(self, Xs, Ys, Ds) :  #, Xs, Ys, Ds #Variablen von Odo bekommen--> Absprache !
         self.path_select_response_received = False
-        self.curr_selected_startDirection = Ds
+        self.selected_startDirection = Ds
         selectedPath ={
                              "from": "client",
                              "type": "pathSelect",

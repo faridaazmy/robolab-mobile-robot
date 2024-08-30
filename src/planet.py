@@ -59,7 +59,7 @@ class Planet:
         self.paths = {}
         self.Com = None
         self.target = None
-        self.paths_order = {}
+        # self.paths_order = {}
 
 
     # DO NOT EDIT THE METHOD SIGNATURE
@@ -95,7 +95,7 @@ class Planet:
         if start not in self.paths_order:
             self.paths_order[start] = {}
         order = self.paths_order[start][start[1]]
-        
+
         
         """
         
