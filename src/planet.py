@@ -194,6 +194,74 @@ class Planet:
        #print(path)
 
 
+    #Tiefensuche/Logik in main.py
+    def explore(self, interesting_nodes, current_x, current_y):
+
+        minimum_path = None
+        minimum_weight = float('inf')
+        
+        for node in interesting_nodes:
+            path = self.shortest_path((current_x, current_y), (node[0], node[1]))
+
+            if path != None:
+
+                weight = self.path_to_weight(path)
+
+                if weight < minimum_weight:
+                    minimum_weight = weight
+                    minimum_path = path
+
+        if minimum_path == None:
+            return None             #exploration completed
+        
+        elif minimum_path == []:
+            
+            for node in interesting_nodes:
+                if node[0] == current_x and node[1] == current_y:
+                    return node[2]              
+
+        else:
+            return minimum_path[0][1]           
+ 
+
+    def path_to_weight(self, path):
+        weight = 0
+
+        for node in path:
+            weight += self.paths[node[0]][node[1]][2]
+        return weight   
+
+
+        #return int(input("Next_direction"))
+        
+
+        
+                        
+                        
+        
+        
+            
+
+         
+
+    
+            
+        
+
+
+       
+       
+            
+        
+        
+
+            
+
+            
+           
+            
+
+
         #Tiefensuche/Logik in main.py
         
 
