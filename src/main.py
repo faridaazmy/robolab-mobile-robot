@@ -42,27 +42,13 @@ def run():
     logger = logging.getLogger('RoboLab')
 
     # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
-    # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
-    print("Application Started")
-    Odo = Odometry()
-
-    Com = Communication(client, logger)
-    Odo.Com = Com
-    Com.Odo = Odo 
-
-    print ("Card angle="+ str(Odo.cardinal_points(0.56747374892)))
-
-    return
-    move = Movement()
-    move.Odo = Odo 
-    planet = Planet()
-    #Odo.calculations(200,40)
 
     #Tiefensuche
     
     print("Application Started")
     odo = Odometry()
     move = Movement()
+    move.Odo = Odo 
     planet = Planet()
     com = Communication(client, logger)
     odo.com = com
@@ -179,8 +165,6 @@ def run():
     """
 
 
-def explore():
-    return int(input("Next_direction"))
 
 # DO NOT EDIT
 def signal_handler(sig=None, frame=None, raise_interrupt=True):
