@@ -49,11 +49,12 @@ def run():
     odo = Odometry()
     move = Movement()
     move.odo = odo 
+    odo.move = move
     planet = Planet()
     com = Communication(client, logger)
     odo.com = com
     com.odo = odo 
-    odo.calculations()
+    move.send_ticks_for_odo()
     interesting_nodes = []
     # Pfad als Tupel (node, direction speichern)
 
