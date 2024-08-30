@@ -170,13 +170,13 @@ def run():
 
     move.follow_line()    
 
-        if move.follow_line() == True:
-            Odo.send_mothership_coordinates()
+    if move.follow_line() == True:
+        Odo.send_mothership_coordinates()
 
-        else:
-            Com.current_path(Com.current_x, Com.current_y, Com.selected_startDirection, Com.current_x, Com.current_y, (Com.selected_startDirection + 180) % 360, 'blocked')
-        
-        time.sleep(3)
+    else:
+        Com.current_path(Com.current_x, Com.current_y, Com.selected_startDirection, Com.current_x, Com.current_y, (Com.selected_startDirection + 180) % 360, 'blocked')
+    
+    time.sleep(3)
 
 
 
