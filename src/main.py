@@ -48,7 +48,7 @@ def run():
     print("Application Started")
     odo = Odometry()
     move = Movement()
-    move.Odo = Odo 
+    move.odo = odo 
     planet = Planet()
     com = Communication(client, logger)
     odo.com = com
