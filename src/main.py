@@ -57,12 +57,12 @@ def run():
 
                 if next_node not in visited:
                     # Add path to planet 
-                    planet.add_path((node, direction), (next_node, (direction + 180) % 360), """weigth""")
+                    planet.add_path((node, direction), (next_node, (direction + 180) % 360), """weigth""")  #Weight vom Mutterschiff
                     dfs(next_node, visited)
                 else:
                     # Falls Knoten schon besucht... zurück mit shortest_path
                     shortest_path = planet.shortest_path(next_node, node)
-                    for step_node, step_direction in shortest_path:
+                    for step_direction in shortest_path:
                         move.turn_to_angle(step_direction)
                         move.follow_line()
                     return
@@ -71,7 +71,7 @@ def run():
         previous_node = Odo.previous_position()
         if previous_node:
             shortest_path = planet.shortest_path(node, previous_node)
-            for step_node, step_direction in shortest_path:
+            for step_direction in shortest_path:
                 move.turn_to_angle(step_direction)
                 move.follow_line()
 
@@ -88,25 +88,6 @@ def run():
 
     #zum ersten Knoten fahren
     move.follow_line_to_1st()
-<<<<<<< HEAD
-    Com.connect_to_server()
-    #ready-message
-
-    time.sleep(3)
-    move.stop_on_vertex()
-    move.follow_line()    
-
-
-
-
-    #start_node = Odo.set_initial_coordinates() 
-    #dfs(start_node, set())                                  Erkundung-Logik
-
-    #Startkoordinaten von Com
-    #path_select für Tiefensuche                
-
-            
-=======
     time.sleep(3)
 
     #ready-message und Start-Infos bekommen mit folgendem Methodenaufruf
@@ -147,7 +128,6 @@ def run():
         # break
 
 
->>>>>>> 918f33a (Main-Ansatz)
 
      
     """
