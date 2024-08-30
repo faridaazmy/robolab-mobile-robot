@@ -59,6 +59,7 @@ class Planet:
         self.paths = {}
         self.Com = None
         self.target = None
+        self.paths_order = {}
 
 
     # DO NOT EDIT THE METHOD SIGNATURE
@@ -90,6 +91,14 @@ class Planet:
             self.paths[target[0]] = {}                                      #leeres Dictionary für Targetpunkt
         self.paths[target[0]][target[1]] = (start[0], start[1], weight)     #tripel aus Startpunkt, Startrichtung und Gewicht
 
+        """
+        if start not in self.paths_order:
+            self.paths_order[start] = {}
+        order = self.paths_order[start][start[1]]
+        
+        
+        """
+        
     
     def update_target(self, server_instructions):
         if server_instructions:

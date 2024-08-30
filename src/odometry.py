@@ -31,7 +31,7 @@ class Odometry:
         print("current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         
-    def calculations(self, ticks_right= 100, ticks_left= 50):
+    def calculations(self, ticks_right, ticks_left) -> tuple[int,int] :
         # wheel_diameter = 5.8
         distance_per_tick = (29/1800)*math.pi  # (math.pi* wheel_diameter)/360, measure using movement class
         distance_traveled_r = (ticks_right * distance_per_tick)
@@ -58,7 +58,8 @@ class Odometry:
         self.current_viewingangle =  self.current_viewingangle + alpha 
         print("current x is : " + str(self.current_x) + "\n current y is : " + 
               str(self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
-        
+        return (self.current_x,self.current_y)
+
     def send_mothership_coordinates(self, path_status):
         coordinate_to_cm = 5
         self.Com.current_path(self.last_node_x / coordinate_to_cm, self.last_node_y / coordinate_to_cm, self.last_node_viewingangle / (180 / math.pi),  
@@ -73,7 +74,7 @@ class Odometry:
               str(self.current_y) + "\n current viewing angle is :" + 
               str(self.current_viewingangle) + "\n start x is :" + str(self.last_node_x) + "\n start y is: " + str(self.last_node_y))
         
-    def cardinal_points(self, viewing_angle: int):
+    def cardinal_points(self, viewing_angle: int) -> int:
         cardinal_points = [0, 90, 180, 270]  # North, East, South, West
         viewing_angle = viewing_angle % 360
 
@@ -102,7 +103,4 @@ class Odometry:
     """
         
 
-        # self.left_motor = ev3.LargeMotor("outA")
-        # self.right_motor = ev3.LargeMotor("outB")
-        # self.ticks_left_motor = left_motor.position
-        # self.ticks_right_motor = right_motor.position
+        

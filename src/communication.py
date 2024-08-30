@@ -36,12 +36,11 @@ class Communication:
         #client setup
         self.logger = logger        #tryen, obs Feedback gibt
         self.client.enable_logger()
-        self.client = mqtt.Client(clean_session=True, reconnect_on_failure=True)
+        #self.client = mqtt.Client(clean_session=True, reconnect_on_failure=True)
         self.client.username_pw_set(username='217', password='lerMKa4a64')
-        self.client.tls_set(tls_version=ssl.PROTOCOL_TLS)
+        #self.client.tls_set(tls_version=ssl.PROTOCOL_TLS)
         ##Callback Funktionen
 
-        self.client.on_message = self.on_message
         self.client.on_connect = self.on_connect
 
         self.planet_name = " "
@@ -71,9 +70,10 @@ class Communication:
         :param message: Object
         :return: void
         """
+
         payload = json.loads(message.payload.decode('utf-8'))
         self.logger.debug(json.dumps(payload, indent=2))
-
+        print("message received")
         if payload['from'] == 'server':
             if payload['type'] == 'planet':
                 planet_name = payload['payload']['planetName']
@@ -115,7 +115,7 @@ class Communication:
                 self.path_weight = payload['payload']['pathWeight']
                 self.currpath = [self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight]
                 self.paths.append(self.currpath)
-                self.planet.add_path(self.paths)
+                self.planet.add_path((self.start_x, self.start_y) , self.start_direction), (((self.end_x, self.end_y), self.end_direction), self.path_weight)
                 print(payload['type'] +': Xs: ' + str(self.currpath[0]) + '\nYs' + str(self.currpath[1]) + '\nDs: ' + str(self.currpath[2])
                       + '\nXe: ' + str(self.currpath[3]) + '\nYe: ' + str(self.currpath[4]) + '\nDe: ' + str(self.currpath[5])
                       + '\nPfadstatus: ' + str(self.currpath[6]) + '\n Pfadgewicht: ' + str(self.currpath[7]))
@@ -223,7 +223,7 @@ class Communication:
         self.logger.debug('Send to: ' + topic)
         self.logger.debug(json.dumps(message, indent=2))
 
-        # YOUR CODE FOLLOWS (remove pass, please!)
+        # YOUR CODE[] FOLLOWS (remove pass, please!)
         msg = json.dumps(message)
         self.client.publish(topic, msg, 2)
 

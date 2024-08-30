@@ -42,6 +42,21 @@ def run():
 
     # THE EXECUTION OF ALL CODE SHALL BE STARTED FROM WITHIN THIS FUNCTION.
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
+    print("Application Started")
+    Odo = Odometry()
+
+    Com = Communication(client, logger)
+    Odo.Com = Com
+    Com.Odo = Odo 
+
+    print ("Card angle="+ str(Odo.cardinal_points(0.56747374892)))
+
+    return
+    move = Movement()
+    move.Odo = Odo 
+    planet = Planet()
+    #Odo.calculations(200,40)
+
     #Tiefensuche
     def dfs(node, visited):
         visited.add(node)
@@ -52,7 +67,7 @@ def run():
             move.turn_to_angle(direction)
             move.follow_line()
             if move.check_for_Vertex():
-                next_node = Odo.current_position()  #current position 
+                next_node = Odo.GetXY()  #current position 
 
                 if next_node not in visited:
                     # Add path to planet 
@@ -74,24 +89,26 @@ def run():
                 move.turn_to_angle(step_direction)
                 move.follow_line()
 
-    print("Application Started")
-    Odo = Odometry()
-    move = Movement()
-    planet = Planet()
-    #Odo.calculations()
-    #Com = Communication(client, logger)
-    #Odo.Com = Com
-    #Com.Odo = Odo 
+
 
     move.color_calibriation()                  #Farben kalibrieren
 
     #zum ersten Knoten fahren
     move.follow_line_to_1st()
-
+    Com.connect_to_server()
+    
     #ready-message
 
     time.sleep(3)
     move.stop_on_vertex()
+
+
+    # make sure path select
+    
+
+
+
+
     move.follow_line()    
 
 
