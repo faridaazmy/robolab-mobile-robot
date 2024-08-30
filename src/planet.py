@@ -205,7 +205,7 @@ class Planet:
             return minimum_path[0][1]           
  
 
-    def path_to_weight(path):
+    def path_to_weight(self, path):
         weight = 0
 
         for node in path:
