@@ -13,6 +13,7 @@ from communication import *
 from odometry import Odometry
 from planet import Direction, Planet
 from Movement import Movement
+from communication import Communication
 
 client = None  # DO NOT EDIT
 
@@ -71,12 +72,12 @@ def run():
 
                 if next_node not in visited:
                     # Add path to planet 
-                    planet.add_path((node, direction), (next_node, (direction + 180) % 360), """weigth""")
+                    planet.add_path((node, direction), (next_node, (direction + 180) % 360), """weigth""")  #Weight vom Mutterschiff
                     dfs(next_node, visited)
                 else:
                     # Falls Knoten schon besucht... zurück mit shortest_path
                     shortest_path = planet.shortest_path(next_node, node)
-                    for step_node, step_direction in shortest_path:
+                    for step_direction in shortest_path:
                         move.turn_to_angle(step_direction)
                         move.follow_line()
                     return
@@ -85,21 +86,79 @@ def run():
         previous_node = Odo.previous_position()
         if previous_node:
             shortest_path = planet.shortest_path(node, previous_node)
-            for step_node, step_direction in shortest_path:
+            for step_direction in shortest_path:
                 move.turn_to_angle(step_direction)
                 move.follow_line()
 
+    print("Application Started")
+    Odo = Odometry()
+    move = Movement()
+    planet = Planet()
+    #Odo.calculations()
+    Com = Communication(client, logger)
+    #Odo.Com = Com
+    #Com.Odo = Odo 
+    interesting_nodes = []
+    # Pfad als Tupel (node, direction speichern)
 
 
     move.color_calibriation()                  #Farben kalibrieren
 
     #zum ersten Knoten fahren
     move.follow_line_to_1st()
+    time.sleep(3)
+
+    #ready-message und Start-Infos bekommen mit folgendem Methodenaufruf
+    Com.connect_to_server()   
+    #Com.on_message()      
     Com.connect_to_server()
     
     #ready-message
 
     time.sleep(3)
+    #start_node = von communication
+    #unveiled_nodes.append(start_node)
+
+    #path_select für Tiefensuche   
+    #dfs(start_node, set())
+    next_direction = None
+
+    while True:
+        for path in move.search_for_paths():
+            ((Com.orientation + path + 180) % 360)
+            direction = (Com.orientation + path) % 360
+
+            interesting_nodes.append((Com.current_x, Com.current_y, direction))
+
+
+        for node in interesting_nodes:
+            if node[2] in Planet.get_paths().get((node[0], node[1]), default = []):
+                interesting_nodes.remove(node)
+        print(interesting_nodes)
+
+        if Com.targetX and Com.targetY:
+            path_to_target = Planet.shortest_path((Com.current_x, Com.current_y), (Com.targetX, Com.targetY))
+
+            if path_to_target == None:
+                next_direction = explore()
+                if explore() == None:
+                    Com.exploration_complete()
+            elif path_to_target == []:
+                #target_reached
+                Com.target_reached()
+                break
+            else:
+                next_direction = path_to_target[0][1]
+        
+        else:
+            next_direction = explore()
+            if explore() == None:               #self
+                Com.exploration_complete()      #self
+
+        Com.path_select(Com.current_x, Com.current_y, next_direction)
+        time.sleep(3)
+        move.turn_to_angle((Com.selected_startDirection - Com.orientation) % 360)
+        move.follow_line()
     move.stop_on_vertex()
 
 
@@ -111,16 +170,56 @@ def run():
 
     move.follow_line()    
 
+        if move.follow_line() == True:
+            Odo.send_mothership_coordinates()
 
-    #start_node = Odo.set_initial_coordinates() 
-    #dfs(start_node, set())                                  Erkundung-Logik
+        else:
+            Com.current_path(Com.current_x, Com.current_y, Com.selected_startDirection, Com.current_x, Com.current_y, (Com.selected_startDirection + 180) % 360, 'blocked')
+        
+        time.sleep(3)
 
-    #Startkoordinaten von Com
-    #path_select für Tiefensuche                
 
-            
+
+
+
+
+    # if Richtung vorgegeben(Direction):
+        # move.motor_left.run_direct(duty_cycle_sp=20)
+        # move.motor_right.run_direct(duty_cycle_sp=20)
+        # move.turn_to_angle(Direction)
+        # move.follow_line_to_1st()
+        # Com.send_current_position()
+        # Knoten in unveiled speichern
+        # erkundeten Pfad in Planet.add_path()
+    # else:
+        # move.stop_on_vertex
+        # move.search_for_paths()
+        # unexplored_directions = [move.paths_on_vertex]
+        # angle_to_explore = (min(unexplored_directions))
+        # move.turn_to_angle(angle_to_explore)
+        # unexplored_directions.remove(angle_to_explore)
+        # move.follow_line_to_1st()
+        # Com.send_current_position()
+        # Knoten in unveiled speichern
+        # erkundeten Pfad in Planet.add_path()
+    
+    # if odo.current_position = target:
+        # com.target_reached()
+        # break
+
+
 
      
+    """
+    MoveModule = Movement
+    MoveModule.ComModulePtr = Com
+    Com.MoveModulePtr =MoveModule
+    """
+
+
+def explore():
+    return int(input("Next_direction"))
+
     
 
 
