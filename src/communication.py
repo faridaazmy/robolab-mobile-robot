@@ -51,7 +51,7 @@ class Communication:
         self.targetX = None 
         self.targetY = None
 
-        self.Odo = None
+        self.odo = None
         self.Mov = None
         self.planet = None 
 
@@ -81,7 +81,7 @@ class Communication:
                 self.current_x = payload['payload']['startX']
                 self.current_y = payload['payload']['startY']
                 self.orientation = payload['payload']['startOrientation']
-                self.Odo.set_initial_coordinates(self.current_x, self.current_y, self.orientation)
+                self.odo.set_initial_coordinates(self.current_x, self.current_y, self.orientation)
 
                 
                 self.client.subscribe('planet/'+ self.planet_name +'/217')
