@@ -130,16 +130,6 @@ def run():
         move.turn_to_angle((com.selected_startDirection - com.orientation) % 360)
         move.follow_line()
       
-
-
-    
-    
-
-
-
-
-   
-
         if move.follow_line() == True:
             odo.send_mothership_coordinates()
     

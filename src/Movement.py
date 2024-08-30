@@ -33,7 +33,7 @@ class Movement:
 
         #Daten along the way
         self.calibrations = {}      #Farbkalibrierung
-        self.Odo = None
+        self.odo = None
 
     def color_calibriation(self):
 
@@ -165,7 +165,7 @@ class Movement:
         new_ticks_right = self.motor_right.position
         new_ticks_left = self.motor_left.position
 
-        self.Odo.calculations(new_ticks_right,new_ticks_left)
+        self.odo.calculations(new_ticks_right,new_ticks_left)
         
         self.motor_right.position = 0
         self.motor_left.position = 0
