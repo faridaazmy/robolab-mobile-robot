@@ -327,8 +327,8 @@ class Movement:
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
         self.send_ticks_for_odo()
-        target_angle = int(input("Testwinkel eingeben:"))
-        self.turn_to_angle(target_angle)
+        #target_angle = int(input("Testwinkel eingeben:"))
+        # self.turn_to_angle(target_angle)
 
         return paths_on_vertex          #gibt erkannte Pfade zurueck
     
