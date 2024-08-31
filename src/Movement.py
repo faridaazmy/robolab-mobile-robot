@@ -1,6 +1,7 @@
 import time
 import ev3dev.ev3 as ev3
 
+
 #Spannungsunabhängig speed_sp statt duty_cycle ausprobieren
 
 class Movement:
@@ -33,6 +34,8 @@ class Movement:
 
         #Daten along the way
         self.calibrations = {}      #Farbkalibrierung
+        self.odo = None
+        self.com = None
 
     def color_calibriation(self):
 
@@ -85,7 +88,8 @@ class Movement:
         MotorSpeedMax = 100
 
         #damit Zeit zwischen Kalibrierung und line-following
-        input("Drücke Enter für Start")
+        print("Starting exploration...")
+        time.sleep(3)
 
         while True:
 
@@ -115,6 +119,15 @@ class Movement:
 
             self.check_for_Vertex()
             self.turn_when_obstacle()
+
+    def send_ticks_for_odo(self):
+        new_ticks_right = self.motor_right.position
+        new_ticks_left = self.motor_left.position
+
+        self.odo.calculations(new_ticks_right, new_ticks_left)
+
+        self.motor_right.position = 0
+        self.motor_right.position = 0
 
     def follow_line_to_1st(self):
 
@@ -171,6 +184,7 @@ class Movement:
                 print("ersten Knoten erkannt")
                 self.motor_left.stop(stop_action="brake")
                 self.motor_right.stop(stop_action="brake")
+                
                 self.motor_right.reset()
                 self.motor_left.reset()
                 break
@@ -180,6 +194,7 @@ class Movement:
                 print("ersten Knoten erkannt")
                 self.motor_left.stop(stop_action="brake")
                 self.motor_right.stop(stop_action="brake")
+               
                 self.motor_right.reset()
                 self.motor_left.reset()
                 break
@@ -212,6 +227,7 @@ class Movement:
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
         time.sleep(2)
+        self.send_ticks_for_odo()
 
         self.motor_right.reset()
         self.motor_left.reset()
@@ -221,16 +237,16 @@ class Movement:
 
         self.motor_left.reset()
         self.motor_left.reset()
+        self.odo.send_mothership_coordinates()
+        """
+        if self.odo.send_mothership_coordinates() == True: 
+            if self.move.stop_on_vertex() == True:
+                self.com.current_path(self.com.current_x, self.com.current_y, self.com.orientation, self.com.current_x, self.com.current_y, self.com.orientation, "free")
+    
 
-        self.motor_left.run_direct(duty_cycle_sp=20)
-        self.motor_right.run_direct(duty_cycle_sp=20)
-        time.sleep(1.5)
-
-        self.motor_left.stop(stop_action="brake")
-        self.motor_right.stop(stop_action="brake")
-        time.sleep(2)
-
-
+        elif self.move.turn_when_obstacle() == True:
+            self.com.current_path(self.com.current_x, self.com.current_y, self.com.selected_startDirection, self.com.current_x, self.com.current_y, (self.com.selected_startDirection + 180) % 360, 'blocked')
+        """
         self.search_for_paths()
 
 
@@ -244,6 +260,10 @@ class Movement:
         self.gyro.mode = 'GYRO-ANG'
         start_angle = self.gyro.angle
 
+        self.motor_left.run_direct(duty_cycle_sp=20)
+        self.motor_right.run_direct(duty_cycle_sp=20)
+        time.sleep(1)
+
         print("Starte 360° Drehung")
 
         #Drehung um 360°
@@ -253,7 +273,6 @@ class Movement:
 
             #Abgehende Pfade Checken
             self.color_sensor.mode = "RGB-RAW"
-            time.sleep(0.01)
             current_rgb_val = self.color_sensor.raw
 
             #Toleranz für Schwarz
@@ -269,8 +288,12 @@ class Movement:
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
 
-        target_angle = int(input("Testwinkel eingeben:"))
-        self.turn_to_angle(target_angle)
+        self.motor_right.reset()
+        self.motor_left.reset()
+        #self.send_ticks_for_odo()
+
+        #target_angle = int(input("Testwinkel eingeben:"))
+        #self.turn_to_angle(target_angle)
 
         return paths_on_vertex          #gibt erkannte Pfade zurueck
     
@@ -297,7 +320,7 @@ class Movement:
 
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
-
+      
     def turn_when_obstacle(self):
         self.sensor_ultra.mode = 'US-DIST-CM'
 
@@ -311,6 +334,7 @@ class Movement:
 
             self.motor_left.stop(stop_action="brake")
             self.motor_right.stop(stop_action="brake")
+            
             i = 0
             while i <= 2:
                 ev3.Sound.beep()
@@ -325,6 +349,7 @@ class Movement:
 
             self.motor_left.stop(stop_action="brake")
             self.motor_right.stop(stop_action="brake")
+            
 
             self.turn_to_angle(180)
             time.sleep(2)
@@ -343,6 +368,7 @@ class Movement:
 
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
+        
 
         #Winkel rücksetzten
         self.gyro.mode = 'GYRO-RATE'

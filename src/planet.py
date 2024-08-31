@@ -130,6 +130,9 @@ class Planet:
         # YOUR CODE FOLLOWS (remove pass, please!)
         #shortest path mit Dijkstra-Algorithmus
 
+        if start == target:
+            return []
+
         if start not in self.paths or target not in self.paths:  
             return None
         
@@ -143,7 +146,7 @@ class Planet:
             current_node = min(unvisited_node, key=lambda node: distances[node])     # Knoten mit der kleinsten Distanz 
 
             if current_node == target:                           # Falls aktueller Knoten = Ziel --> break
-                break
+                break                                        
             if distances[current_node] == infinity:              # Falls distanz aktueller Knoten = unendlich --> break
                 break
             unvisited_node.remove(current_node)                  # Knoten aus unvisited entfernen
@@ -160,7 +163,7 @@ class Planet:
                     previous_nodes[neighbor] = (current_node, direction)
 
         if distances[target] == infinity:                        # Wenn Ziel nicht erreicht gibt es keinen Pfad
-            return None
+            return None                       # oder []
 
         path = []
         current_node = target

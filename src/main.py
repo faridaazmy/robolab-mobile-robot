@@ -49,9 +49,15 @@ def run():
     move = Movement()
     planet = Planet()
     com = Communication(client, logger)
+    move.odo = odo
+    odo.move = move
+    move.com = com
+    com.move = move
+    planet.com = com
+    com.planet = planet 
     odo.com = com
     com.odo = odo 
-    odo.calculations()
+    move.send_ticks_for_odo()
     interesting_nodes = []
     # Pfad als Tupel (node, direction speichern)
     move.color_calibriation()                  #Farben kalibrieren
@@ -72,24 +78,37 @@ def run():
     #dfs(start_node, set())
     next_direction = None
 
+
     while True:
+        time.sleep(3)
         for path in move.search_for_paths():
             ((com.orientation + path + 180) % 360)
             direction = (com.orientation + path) % 360
-
-            interesting_nodes.append((com.current_x, com.current_y, direction))
-
+            print("Interesting nodes empty")
+            if direction == 0:
+                direction = Direction.NORTH
+            elif direction == 90: 
+                direction = Direction.EAST
+            elif direction == 180:
+                direction = Direction.SOUTH
+            elif direction == 270:
+                direction = Direction.WEST
+            print("after if case")
+            
+            interesting_nodes.append((com.current_x, com.current_y, direction))     
+           
 
         for node in interesting_nodes:
-            if node[2] in planet.get_paths().get((node[0], node[1]), default = []):
+            if node[2] in planet.get_paths().get((node[0], node[1]), []):
                 interesting_nodes.remove(node)
         print(interesting_nodes)
 
         if com.targetX and com.targetY:
+            print("Starting exploration")
             path_to_target = planet.shortest_path((com.current_x, com.current_y), (com.targetX, com.targetY))
 
             if path_to_target == None:
-                next_direction = planet.explore(interesting_nodes, com.current_x, com.current_y)      
+                next_direction = planet.explore(interesting_nodes, com.current_x, com.current_y)    
                 if next_direction == None:           #self
                     com.exploration_completed()  #self
                     break
@@ -101,57 +120,36 @@ def run():
                 next_direction = path_to_target[0][1]
         
         else:
+            print("Starting exploration")
             next_direction = planet.explore(interesting_nodes, com.current_x, com.current_y)
             if next_direction == None:               #self
                 com.exploration_completed()      #self
                 break
-
-        com.path_select(com.current_x, com.current_y, next_direction)
-        time.sleep(3)
-        move.turn_to_angle((com.selected_startDirection - com.orientation) % 360)
-        move.follow_line()
-
-        if move.follow_line() == True:
-            odo.send_mothership_coordinates()
-
-        else:
-            com.current_path(com.current_x, com.current_y, com.selected_startDirection, com.current_x, com.current_y, (com.selected_startDirection + 180) % 360, 'blocked')
         
-        time.sleep(3)
-
-
-
-
-
-
-    # if Richtung vorgegeben(Direction):
-        # move.motor_left.run_direct(duty_cycle_sp=20)
-        # move.motor_right.run_direct(duty_cycle_sp=20)
-        # move.turn_to_angle(Direction)
-        # move.follow_line_to_1st()
-        # com.send_current_position()
-        # Knoten in unveiled speichern
-        # erkundeten Pfad in Planet.add_path()
-    # else:
-        # move.stop_on_vertex
-        # move.search_for_paths()
-        # unexplored_directions = [move.paths_on_vertex]
-        # angle_to_explore = (min(unexplored_directions))
-        # move.turn_to_angle(angle_to_explore)
-        # unexplored_directions.remove(angle_to_explore)
-        # move.follow_line_to_1st()
-        # com.send_current_position()
-        # Knoten in unveiled speichern
-        # erkundeten Pfad in Planet.add_path()
+        print("select new path")
     
-    # if odo.current_position = target:
-        # com.target_reached()
-        # break
+        time.sleep(5)
+            
+        com.path_select(com.current_x, com.current_y, next_direction)
+        time.sleep(5)
+        print ("turn to new angle")
+        move.turn_to_angle((com.selected_startDirection - com.orientation) % 360)
+        move.follow_line()           #oder follow_line()
+        
+        if move.stop_on_vertex() == True:   #oder follow line
+            odo.send_mothership_coordinates()
+            com.current_path(com.current_x, com.current_y, com.orientation, com.current_x, com.current_y, com.orientation, "free")
+    
+        elif move.turn_when_obstacle() == True:
+            if move.stop_on_vertex() == True:
+                com.current_path(com.current_x, com.current_y, com.selected_startDirection, com.current_x, com.current_y, (com.selected_startDirection + 180) % 360, 'blocked')
+        
+        """
 
 
 
      
-    """
+    
     MoveModule = Movement
     MoveModule.ComModulePtr = Com
     com.MoveModulePtr =MoveModule

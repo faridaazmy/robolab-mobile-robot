@@ -51,8 +51,8 @@ class Communication:
         self.targetX = None 
         self.targetY = None
 
-        self.Odo = None
-        self.Mov = None
+        self.odo = None
+        self.move = None
         self.planet = None 
 
         self.path_select_response_recevied = False
@@ -75,18 +75,21 @@ class Communication:
         payload = json.loads(message.payload.decode('utf-8'))
         self.logger.debug(json.dumps(payload, indent=2))
         print("message received")
+        if payload['from'] == 'client':
+            pass
         if payload['from'] == 'server':
+            print("message sent from server")
             if payload['type'] == 'planet': 
                 self.planet_name = payload['payload']['planetName']
                 self.current_x = payload['payload']['startX']
                 self.current_y = payload['payload']['startY']
                 self.orientation = payload['payload']['startOrientation']
-                self.Odo.set_initial_coordinates(self.current_x, self.current_y, self.orientation)
+                self.odo.set_initial_coordinates(self.current_x, self.current_y, self.orientation)
 
                 
                 self.client.subscribe('planet/'+ self.planet_name +'/217')
-                print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet_name) + "\n Startkoordinate X  : " + str(self.start_x) +
-                  " \nStartkoordinate Y : " + str(self.start_y) + "\nZiel:" + str(self.start_direction))
+                print(payload['type']+': Planetenname gesetzt zu : ' + str(self.planet_name) + "\n Startkoordinate X  : " + str(self.current_x) +
+                  " \nStartkoordinate Y : " + str(self.current_y) + "\nZiel:" + str(self.orientation))
 
             elif payload['type'] == 'path' or payload['type'] == 'pathUnveiled':
                 """
@@ -115,7 +118,7 @@ class Communication:
                 self.path_weight = payload['payload']['pathWeight']
                 self.currpath = [self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight]
                 self.paths.append(self.currpath)
-                self.planet.add_path((self.start_x, self.start_y) , self.start_direction), (((self.end_x, self.end_y), self.end_direction), self.path_weight)
+                self.planet.add_path(((self.start_x, self.start_y) , self.start_direction), ((self.end_x, self.end_y), self.end_direction), self.path_weight)
                 print(payload['type'] +': Xs: ' + str(self.currpath[0]) + '\nYs' + str(self.currpath[1]) + '\nDs: ' + str(self.currpath[2])
                       + '\nXe: ' + str(self.currpath[3]) + '\nYe: ' + str(self.currpath[4]) + '\nDe: ' + str(self.currpath[5])
                       + '\nPfadstatus: ' + str(self.currpath[6]) + '\n Pfadgewicht: ' + str(self.currpath[7]))
@@ -134,9 +137,14 @@ class Communication:
                         }
                     }
                 """
-                self.selected_startDirection = payload['payload']['startDirection']
+                self.received_startDirection = payload['payload']['startDirection']
+                print("received direction :" + self.received_startDirection)
+                if self.received_startDirection != self.selected_startDirection:
+
                 # if self.selected_startDirection not equal to what i sent
-                print (payload['type'] +': From_Server_startDirection '+self.selected_startDirection)
+                    print (payload['type'] +': From_Server_startDirection '+ self.received_startDirection)
+                else :
+                    print (payload['type'] +': From_Server_startDirection '+ self.selected_startDirection)
                 self.path_select_response_received = True
 
 

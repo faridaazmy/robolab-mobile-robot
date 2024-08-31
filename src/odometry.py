@@ -10,8 +10,8 @@ class Odometry:
         self.last_node_y = 0
         self.last_node_viewingangle = 0
         self.start_coordinates = [] 
-        self.Com = None
-        self.Mov = None
+        self.com = None
+        self.move = None
 
     def set_initial_coordinates(self, start_x, start_y, start_orientation):
         coordinate_to_cm = 5
@@ -62,7 +62,8 @@ class Odometry:
 
     def send_mothership_coordinates(self):
         coordinate_to_cm = 5
-        self.Com.current_path(self.last_node_x / coordinate_to_cm, self.last_node_y / coordinate_to_cm, self.last_node_viewingangle / (180 / math.pi),  
+        
+        self.com.current_path(self.last_node_x / coordinate_to_cm, self.last_node_y / coordinate_to_cm, self.last_node_viewingangle / (180 / math.pi),  
                               self.current_x / coordinate_to_cm, self.current_y / coordinate_to_cm, self.cardinal_points(self.current_viewingangle) / (180 / math.pi), 
                               "free" )
         self.last_node_x = self.current_x
