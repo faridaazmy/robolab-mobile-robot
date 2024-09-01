@@ -2,7 +2,7 @@ import time
 import ev3dev.ev3 as ev3
 
 
-#Spannungsunabhängig speed_sp statt duty_cycle ausprobieren
+#Spannungsunabhängig speed_sp statt duty_cycle ausprobieren!!!
 
 class Movement:
 
@@ -114,22 +114,42 @@ class Movement:
 
             self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
             self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
-
+            self.send_ticks_for_odo()
             LastError = error
 
-            self.check_for_Vertex()
+
+            self.color_sensor.mode = "RGB-RAW"
+            currentColor = self.color_sensor.raw
+            time.sleep(0.01)
+
+            tolerance = 20
+
+            if all(abs(currentColor[i] - self.calibrations['schwarz'][i]) <= tolerance for i in range(3)):
+                pass
+            elif all(abs(currentColor[i] - self.calibrations['blau'][i]) <= tolerance for i in range(3)):
+                print("Knoten Blau erkannt")
+                self.stop_on_vertex()
+                break  
+            elif all(abs(currentColor[i] - self.calibrations['rot'][i]) <= tolerance for i in range(3)):
+                print("Knoten Rot erkannt")
+                self.stop_on_vertex()
+                break  
+
+            #self.check_for_Vertex()
+            
             self.turn_when_obstacle()
 
     def send_ticks_for_odo(self):
         new_ticks_right = self.motor_right.position
         new_ticks_left = self.motor_left.position
-        print("ticks right:" + str(new_ticks_right) + "\n ticks left:" + str(new_ticks_left))
+        print("ticks right:" + str(new_ticks_right) + "ticks left:" + str(new_ticks_left))
         self.odo.calculations(new_ticks_right, new_ticks_left)
-
+        
         self.motor_right.position = 0
         self.motor_left.position = 0
-        print("After motor position reset ticks right:" + str(self.motor_right.position)  + "\n After motor position reset ticks left:" + str(self.motor_left.position))
-    
+        print("after reset ticks right:" + str(self.motor_right.position) + "after reset ticks left:" + str(self.motor_left.position))
+        
+        
     def follow_line_to_1st(self):
 
         kp = 0.35                   #wie Roboter auf Fehler reagiert        
@@ -168,7 +188,7 @@ class Movement:
 
             self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
             self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
-
+            
             LastError = error
 
             self.color_sensor.mode = "RGB-RAW"
@@ -185,7 +205,7 @@ class Movement:
                 print("ersten Knoten erkannt")
                 self.motor_left.stop(stop_action="brake")
                 self.motor_right.stop(stop_action="brake")
-                
+                self.send_ticks_for_odo()
                 self.motor_right.reset()
                 self.motor_left.reset()
                 break
@@ -195,7 +215,7 @@ class Movement:
                 print("ersten Knoten erkannt")
                 self.motor_left.stop(stop_action="brake")
                 self.motor_right.stop(stop_action="brake")
-               
+                
                 self.motor_right.reset()
                 self.motor_left.reset()
                 break
@@ -248,7 +268,7 @@ class Movement:
         elif self.move.turn_when_obstacle() == True:
             self.com.current_path(self.com.current_x, self.com.current_y, self.com.selected_startDirection, self.com.current_x, self.com.current_y, (self.com.selected_startDirection + 180) % 360, 'blocked')
         """
-        self.search_for_paths()
+        #self.search_for_paths()
 
 
 
@@ -261,8 +281,8 @@ class Movement:
         self.gyro.mode = 'GYRO-ANG'
         start_angle = self.gyro.angle
 
-        self.motor_left.run_direct(duty_cycle_sp=20)
-        self.motor_right.run_direct(duty_cycle_sp=20)
+        self.motor_left.run_direct(duty_cycle_sp=18)
+        self.motor_right.run_direct(duty_cycle_sp=18)
         time.sleep(1)
 
         print("Starte 360° Drehung")
@@ -288,6 +308,9 @@ class Movement:
 
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
+    
+        self.motor_right.reset()
+        self.motor_left.reset()
 
         self.motor_right.reset()
         self.motor_left.reset()
