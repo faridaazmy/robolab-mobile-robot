@@ -57,7 +57,7 @@ def run():
     com.planet = planet 
     odo.com = com
     com.odo = odo 
-    move.send_ticks_for_odo()
+    
     interesting_nodes = []
     # Pfad als Tupel (node, direction speichern)
     move.color_calibriation()                  #Farben kalibrieren
@@ -80,7 +80,6 @@ def run():
 
 
     while True:
-        time.sleep(3)
         for path in move.search_for_paths():
             ((com.orientation + path + 180) % 360)
             direction = (com.orientation + path) % 360
@@ -135,15 +134,16 @@ def run():
         print ("turn to new angle")
         move.turn_to_angle((com.selected_startDirection - com.orientation) % 360)
         move.follow_line()           #oder follow_line()
-        
+        """
         if move.stop_on_vertex() == True:   #oder follow line
-            odo.send_mothership_coordinates()
+            #odo.send_mothership_coordinates()
+            time.sleep(5)
             com.current_path(com.current_x, com.current_y, com.orientation, com.current_x, com.current_y, com.orientation, "free")
-    
-        elif move.turn_when_obstacle() == True:
+        """
+        if move.turn_when_obstacle() == True:
             if move.stop_on_vertex() == True:
                 com.current_path(com.current_x, com.current_y, com.selected_startDirection, com.current_x, com.current_y, (com.selected_startDirection + 180) % 360, 'blocked')
-        
+                time.sleep(5)
         """
 
 

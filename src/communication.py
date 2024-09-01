@@ -138,13 +138,12 @@ class Communication:
                     }
                 """
                 self.received_startDirection = payload['payload']['startDirection']
-                print("received direction :" + self.received_startDirection)
+                print("received direction :" + str(self.received_startDirection))
                 if self.received_startDirection != self.selected_startDirection:
-
-                # if self.selected_startDirection not equal to what i sent
-                    print (payload['type'] +': From_Server_startDirection '+ self.received_startDirection)
+                    self.selected_startDirection = self.received_startDirection
+                    print (payload['type'] +': From_Server_startDirection '+ str(self.received_startDirection))
                 else :
-                    print (payload['type'] +': From_Server_startDirection '+ self.selected_startDirection)
+                    print (payload['type'] +': From_Server_startDirection '+ str(self.selected_startDirection))
                 self.path_select_response_received = True
 
 
@@ -210,6 +209,8 @@ class Communication:
             self.client.subscribe(topic='explorer/217', qos=2)
             self.client.loop_start()
             print("Loop")
+            self.set_test_planet()
+            time.sleep(3)
             self.ready_msg()
 
     def disconnect_from_server(self):
@@ -237,7 +238,7 @@ class Communication:
 
         # YOUR CODE[] FOLLOWS (remove pass, please!)
         msg = json.dumps(message)
-        self.client.publish(topic, msg, 2)
+        self.client.publish(topic, msg, qos=2)
 
     # DO NOT EDIT THE METHOD SIGNATURE OR BODY
     #
@@ -268,11 +269,12 @@ class Communication:
         time.sleep(3)
 
     def set_test_planet(self):
+        planet_name = input("Planetname eingeben:")
         testplanet ={
                         "from": "client",
                         "type": "testPlanet",
                         "payload": {
-                                    "planetName": "Ibem" #Testplanetename einfügen
+                                    "planetName": planet_name #Testplanetename einfügen
                                 }
                     }
         self.send_message('explorer/217', testplanet)
@@ -290,7 +292,7 @@ class Communication:
                                         }
                         }
         
-        self.send_message('explorer/217', selectedPath)
+        self.send_message('planet/'+self.planet_name+'/217', selectedPath)
 
     def target_reached(self):
         target_reached ={
@@ -310,7 +312,7 @@ class Communication:
                 "message": "Exploration complete !"
             }
         }
-        self.send_message('planet/' + self.planet_name + '/217', complete)
+        self.send_message('explorer/217', complete)
 
     def current_path(self, start_x, start_y, start_orientation, end_x, end_y, end_orientation, path_status):
         #TODO: MIT self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight FLEXIBEL MACHEN
