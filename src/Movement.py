@@ -331,7 +331,7 @@ class Movement:
     def turn_to_angle(self, target_angle):
        #target_angle kommt von Planet oder Com
         print(f"Drehe zu Winkel: {target_angle}°")
-
+        self.odo.update_viewingangle(target_angle)
         #Setze den Gyrosensor zurück, damit Drehung ordentlich
         self.gyro.mode = 'GYRO-RATE' #Vorher in RATE-Modus -> war irgendwie effektiver, wahrscheinlich, da Winkel dann == 0°
         self.gyro.mode = 'GYRO-ANG'

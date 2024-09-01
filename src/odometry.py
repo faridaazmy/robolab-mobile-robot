@@ -59,6 +59,9 @@ class Odometry:
         print("current x is : " + str((self.current_x)) + "\n current y is : " + 
               str((self.current_y)) + "\n current viewing angle is :" + str(self.current_viewingangle))
         return ((self.current_x),(self.current_y))
+    
+    def update_viewingangle(self, updated_viewingangle):
+        self.current_viewingangle = updated_viewingangle
 
     def send_mothership_coordinates(self):
         coordinate_to_cm = 50
