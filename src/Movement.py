@@ -123,12 +123,13 @@ class Movement:
     def send_ticks_for_odo(self):
         new_ticks_right = self.motor_right.position
         new_ticks_left = self.motor_left.position
-
+        print("ticks right:" + str(new_ticks_right) + "\n ticks left:" + str(new_ticks_left))
         self.odo.calculations(new_ticks_right, new_ticks_left)
 
         self.motor_right.position = 0
-        self.motor_right.position = 0
-
+        self.motor_left.position = 0
+        print("After motor position reset ticks right:" + str(self.motor_right.position)  + "\n After motor position reset ticks left:" + str(self.motor_left.position))
+    
     def follow_line_to_1st(self):
 
         kp = 0.35                   #wie Roboter auf Fehler reagiert        

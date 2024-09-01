@@ -45,6 +45,7 @@ def run():
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
     #Tiefensuche
     print("Application Started")
+    # logger.log(logging.NFO,"Application Started")
     odo = Odometry()
     move = Movement()
     planet = Planet()
