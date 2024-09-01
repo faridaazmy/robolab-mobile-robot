@@ -77,15 +77,15 @@ class Movement:
 
     def follow_line(self):
 
-        kp = 5*0.6                   #wie Roboter auf Fehler reagiert        
-        ki = (2*kp*0.016)/0.63                  #Eleminiert kleine Fehler                    
-        kd = (kp*0.016)/(8*0.016)                    #dämpft Schwingungen
+        kp = 0.4                   #wie Roboter auf Fehler reagiert        
+        ki = 0.006                 #Eleminiert kleine Fehler                    
+        kd = 0.3                    #dämpft Schwingungen
         offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
-        tp = 170                     #Basisgeschwindigkeit
+        tp = 25                     #Basisgeschwindigkeit #30 bei spannung
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 250
+        MotorSpeedMax = 200
 
         #damit Zeit zwischen Kalibrierung und line-following
         print("Starting exploration...")
@@ -95,7 +95,7 @@ class Movement:
 
             if self.button.any():
                 break
-            LightValue = self.color_sensor.reflected_light_intensity                    #0-100
+            LightValue = self.color_sensor.reflected_light_inten                   #0-100
             error = LightValue - offset
             integral = integral + error
 
@@ -112,8 +112,8 @@ class Movement:
             MotorSpeedLeft = max(min(speedLeft, MotorSpeedMax), -MotorSpeedMax)
             MotorSpeedRight = max(min(speedRight, MotorSpeedMax), -MotorSpeedMax)
 
-            self.motor_right.run_forever(speed_sp=MotorSpeedRight)      #self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
-            self.motor_left.run_forever(speed_sp=MotorSpeedLeft)
+            self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)      #self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
+            self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
             self.send_ticks_for_odo()
             LastError = error
 
@@ -152,15 +152,15 @@ class Movement:
         
     def follow_line_to_1st(self):
 
-        kp = 5*0.6                   #wie Roboter auf Fehler reagiert        
-        ki = (2*kp*0.016)/0.63                  #Eleminiert kleine Fehler                    
-        kd = (kp*0.016)/(8*0.016)                    #dämpft Schwingungen
+        kp = 0.4                   #wie Roboter auf Fehler reagiert        
+        ki = 0.006                 #Eleminiert kleine Fehler                    
+        kd = 0.3                    #dämpft Schwingungen oder 0.4
         offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
-        tp = 170                     #Basisgeschwindigkeit #30 bei spannung
+        tp = 25                     #Basisgeschwindigkeit #30 bei spannung
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 250
+        MotorSpeedMax = 200
 
         #damit Zeit zwischen Kalkibrierung und line-following
         input("Drücke Enter für Start")
@@ -186,8 +186,8 @@ class Movement:
             MotorSpeedLeft = max(min(speedLeft, MotorSpeedMax), -MotorSpeedMax)
             MotorSpeedRight = max(min(speedRight, MotorSpeedMax), -MotorSpeedMax)
 
-            self.motor_right.run_forever(speed_sp=MotorSpeedRight)
-            self.motor_left.run_forever(speed_sp=MotorSpeedLeft)
+            self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
+            self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
             
             LastError = error
 
@@ -259,6 +259,7 @@ class Movement:
         self.motor_left.reset()
         self.motor_left.reset()
         self.odo.send_mothership_coordinates()
+        ev3.Sound.beep()
         """
         if self.odo.send_mothership_coordinates() == True: 
             if self.move.stop_on_vertex() == True:
@@ -281,8 +282,8 @@ class Movement:
         self.gyro.mode = 'GYRO-ANG'
         start_angle = self.gyro.angle
 
-        self.motor_left.run_forever(speed_sp=110)
-        self.motor_right.run_forever(speed_sp=110)
+        self.motor_left.run_forever(speed_sp=115)
+        self.motor_right.run_forever(speed_sp=115)
         time.sleep(1)
 
         print("Starte 360° Drehung")
@@ -331,7 +332,7 @@ class Movement:
     def turn_to_angle(self, target_angle):
        #target_angle kommt von Planet oder Com
         print(f"Drehe zu Winkel: {target_angle}°")
-
+        self.odo.update_viewingangle(target_angle)
         #Setze den Gyrosensor zurück, damit Drehung ordentlich
         self.gyro.mode = 'GYRO-RATE' #Vorher in RATE-Modus -> war irgendwie effektiver, wahrscheinlich, da Winkel dann == 0°
         self.gyro.mode = 'GYRO-ANG'
