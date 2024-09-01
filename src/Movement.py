@@ -77,15 +77,15 @@ class Movement:
 
     def follow_line(self):
 
-        kp = 0.35                   #wie Roboter auf Fehler reagiert        
-        ki = 0.006                  #Eleminiert kleine Fehler                    
-        kd = 0.4                    #dämpft Schwingungen
+        kp = 5*0.6                   #wie Roboter auf Fehler reagiert        
+        ki = (2*kp*0.016)/0.63                  #Eleminiert kleine Fehler                    
+        kd = (kp*0.016)/(8*0.016)                    #dämpft Schwingungen
         offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
-        tp = 30                     #Basisgeschwindigkeit
+        tp = 170                     #Basisgeschwindigkeit
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 100
+        MotorSpeedMax = 250
 
         #damit Zeit zwischen Kalibrierung und line-following
         print("Starting exploration...")
@@ -112,8 +112,8 @@ class Movement:
             MotorSpeedLeft = max(min(speedLeft, MotorSpeedMax), -MotorSpeedMax)
             MotorSpeedRight = max(min(speedRight, MotorSpeedMax), -MotorSpeedMax)
 
-            self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
-            self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
+            self.motor_right.run_forever(speed_sp=MotorSpeedRight)      #self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
+            self.motor_left.run_forever(speed_sp=MotorSpeedLeft)
             self.send_ticks_for_odo()
             LastError = error
 
@@ -152,17 +152,17 @@ class Movement:
         
     def follow_line_to_1st(self):
 
-        kp = 0.35                   #wie Roboter auf Fehler reagiert        
-        ki = 0.006                  #Eleminiert kleine Fehler                    
-        kd = 0.4                    #dämpft Schwingungen
+        kp = 5*0.6                   #wie Roboter auf Fehler reagiert        
+        ki = (2*kp*0.016)/0.63                  #Eleminiert kleine Fehler                    
+        kd = (kp*0.016)/(8*0.016)                    #dämpft Schwingungen
         offset = 24                 #korrektur der Lichtintensität, quasi Sollwert
-        tp = 30                     #Basisgeschwindigkeit
+        tp = 170                     #Basisgeschwindigkeit #30 bei spannung
         integral = 0
         LastError = 0
         integral_limit = 50       #Damit Integral nicht explodiert
-        MotorSpeedMax = 100
+        MotorSpeedMax = 250
 
-        #damit Zeit zwischen Kalibrierung und line-following
+        #damit Zeit zwischen Kalkibrierung und line-following
         input("Drücke Enter für Start")
 
         while True:
@@ -186,8 +186,8 @@ class Movement:
             MotorSpeedLeft = max(min(speedLeft, MotorSpeedMax), -MotorSpeedMax)
             MotorSpeedRight = max(min(speedRight, MotorSpeedMax), -MotorSpeedMax)
 
-            self.motor_right.run_direct(duty_cycle_sp=MotorSpeedRight)
-            self.motor_left.run_direct(duty_cycle_sp=MotorSpeedLeft)
+            self.motor_right.run_forever(speed_sp=MotorSpeedRight)
+            self.motor_left.run_forever(speed_sp=MotorSpeedLeft)
             
             LastError = error
 
@@ -281,16 +281,16 @@ class Movement:
         self.gyro.mode = 'GYRO-ANG'
         start_angle = self.gyro.angle
 
-        self.motor_left.run_direct(duty_cycle_sp=18)
-        self.motor_right.run_direct(duty_cycle_sp=18)
+        self.motor_left.run_forever(speed_sp=110)
+        self.motor_right.run_forever(speed_sp=110)
         time.sleep(1)
 
         print("Starte 360° Drehung")
 
         #Drehung um 360°
         while abs(self.gyro.angle - start_angle) < 360:
-            self.motor_left.run_direct(duty_cycle_sp=20)
-            self.motor_right.run_direct(duty_cycle_sp=-20)
+            self.motor_left.run_forever(speed_sp=70)
+            self.motor_right.run_forever(speed_sp=-70)
 
             #Abgehende Pfade Checken
             self.color_sensor.mode = "RGB-RAW"
@@ -339,8 +339,8 @@ class Movement:
 
         #Drehen, bis target_angle erreicht ist
         while abs(start_angle - self.gyro.angle) < target_angle:
-            self.motor_left.run_direct(duty_cycle_sp=20)
-            self.motor_right.run_direct(duty_cycle_sp=-20)
+            self.motor_left.run_forever(speed_sp=70)
+            self.motor_right.run_forever(speed_sp=-70)
 
         self.motor_left.stop(stop_action="brake")
         self.motor_right.stop(stop_action="brake")
@@ -367,9 +367,9 @@ class Movement:
 
             time.sleep(2)
 
-            self.motor_left.run_direct(duty_cycle_sp=-50)
-            self.motor_right.run_direct(duty_cycle_sp=-50)
-            time.sleep(1)
+            self.motor_left.run_forever(speed_sp=-150)
+            self.motor_right.run_forever(speed_sp=-150)
+            time.sleep(1.5)
 
             self.motor_left.stop(stop_action="brake")
             self.motor_right.stop(stop_action="brake")
@@ -386,8 +386,8 @@ class Movement:
 
         #schwarz suchen (Linie)
         while not (schwarz_value - tolerance <= currentColor <= schwarz_value + tolerance):
-            self.motor_left.run_direct(duty_cycle_sp=50)
-            self.motor_right.run_direct(duty_cycle_sp=-50)
+            self.motor_left.run_forever(speed_sp=100)
+            self.motor_right.run_forever(speed_sp=-100)
             currentColor = self.color_sensor.raw
 
         self.motor_left.stop(stop_action="brake")
