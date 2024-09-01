@@ -17,7 +17,7 @@ class Odometry:
         coordinate_to_cm = 50
         self.current_x = (start_x * coordinate_to_cm)
         self.current_y = (start_y * coordinate_to_cm)
-        self.current_viewingangle = (start_orientation * (math.pi/180))
+        self.current_viewingangle = start_orientation 
 
         self.last_node_x = self.current_x
         self.last_node_y = self.current_y
@@ -37,7 +37,7 @@ class Odometry:
         distance_traveled_r = (ticks_right * distance_per_tick)
         distance_traveled_l = (ticks_left * distance_per_tick)
         wheel_distance = 11.0  # measure later distance between the right and left wheel and change this
-        alpha = ((distance_traveled_r - distance_traveled_l) / wheel_distance) 
+        alpha = -((distance_traveled_r - distance_traveled_l) / wheel_distance) 
 
         if alpha == 0:
             # distance_traveled_r = distance_traveled_l
@@ -49,32 +49,31 @@ class Odometry:
 
         difference_x = (math.sin(alpha / 2)) * s
         difference_y = (math.cos(alpha / 2)) * s
-        print("current x is : " + str(self.current_x) + "\n current y is : " + str(
+        print("odo.calculations:before calc: alpha="+str(alpha)+" ,s="+str(s)+", current x is : " + str(self.current_x) + "\n current y is : " + str(
             self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
         self.current_x = (self.current_x + difference_x)
         self.current_y = (self.current_y + difference_y) 
         # new_viewingangle = self.current_viewingangle + alpha
         # self.current_viewingangle = self.cardinal_points(new_viewingangle)
-        self.current_viewingangle =  self.current_viewingangle + alpha 
-        print("current x is : " + str((self.current_x)) + "\n current y is : " + 
-              str((self.current_y)) + "\n current viewing angle is :" + str(self.current_viewingangle))
+        self.current_viewingangle =  self.current_viewingangle + (alpha * (math.pi/180))  #alpha is in radiant so we change it to degree
+        print("odo.calculations:after calc: alpha="+str(alpha)+" ,s="+str(s)+", current x is : " + str(self.current_x) + "\n current y is : " + str(
+            self.current_y) + "\n current viewing angle is :" + str(self.current_viewingangle))
+       
         return ((self.current_x),(self.current_y))
     
     def update_viewingangle(self, updated_viewingangle):
         self.current_viewingangle = updated_viewingangle
-
-    def update_viewingangle(self, updated_viewingangle):
-        self.current_viewingangle = updated_viewingangle
+        self.last_node_viewingangle = self.current_viewingangle
 
     def send_mothership_coordinates(self):
         coordinate_to_cm = 50
         
-        self.com.current_path(round((self.last_node_x) / (coordinate_to_cm)), round((self.last_node_y) / (coordinate_to_cm)), round(self.cardinal_points(self.last_node_viewingangle) / (math.pi/180)),  
-                              round((self.current_x) / (coordinate_to_cm)), round((self.current_y) / (coordinate_to_cm)), round(self.cardinal_points(self.current_viewingangle) / (math.pi / 180)), 
+        self.com.current_path(round((self.last_node_x) / (coordinate_to_cm)), round((self.last_node_y) / (coordinate_to_cm)), round(self.cardinal_points(self.last_node_viewingangle)),  
+                              round((self.current_x) / (coordinate_to_cm)), round((self.current_y) / (coordinate_to_cm)), round(self.cardinal_points(self.current_viewingangle)), 
                               "free" )
         self.last_node_x = self.current_x
         self.last_node_y = self.current_y
-        self.last_node_viewingangle = int(self.cardinal_points(self.current_viewingangle))
+        self.last_node_viewingangle = self.current_viewingangle
     
 
         print("current x is : " + str(self.current_x) + "\n current y is : " + 

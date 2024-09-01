@@ -316,6 +316,7 @@ class Communication:
 
     def current_path(self, start_x, start_y, start_orientation, end_x, end_y, end_orientation, path_status):
         #TODO: MIT self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight FLEXIBEL MACHEN
+        end_orientation = (end_orientation + 180) % 360
         path = {
                 "from": "client",
                 "type": "path",
