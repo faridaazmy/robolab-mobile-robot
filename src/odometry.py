@@ -36,7 +36,7 @@ class Odometry:
         distance_per_tick = (29/1800)*math.pi  # (math.pi* wheel_diameter)/360, measure using movement class
         distance_traveled_r = (ticks_right * distance_per_tick)
         distance_traveled_l = (ticks_left * distance_per_tick)
-        wheel_distance = 11.8  # measure later distance between the right and left wheel and change this
+        wheel_distance = 11.0  # measure later distance between the right and left wheel and change this
         alpha = ((distance_traveled_r - distance_traveled_l) / wheel_distance) 
 
         if alpha == 0:
@@ -60,6 +60,9 @@ class Odometry:
               str((self.current_y)) + "\n current viewing angle is :" + str(self.current_viewingangle))
         return ((self.current_x),(self.current_y))
     
+    def update_viewingangle(self, updated_viewingangle):
+        self.current_viewingangle = updated_viewingangle
+
     def update_viewingangle(self, updated_viewingangle):
         self.current_viewingangle = updated_viewingangle
 
