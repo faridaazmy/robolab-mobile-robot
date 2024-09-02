@@ -1,22 +1,22 @@
 {
   "inputs": {
-    "#inputs_description": "The sensors connected to your robot and which port they are connect to. If you dont use a sensor specified here, please delete it. The order is ignored, only the inputs (in1, in2, in3, in4) matter.",
-    "in1": {
+    "#inputs_description": "Color sensor is connected to in4, Ultrasonic Sensor is connected to in3, Gyro Sensor is connected to in2 ",
+    "in3": {
       "type": "lego-sensor/lego-ev3-us",
-      "#type_description": "The name of the driver used for this ultrasonic-sensor. See the other sensors for valid values",
+      "#type_description": "The name of the driver used for this ultrasonic-sensor: self.sensor_ultra. See the other sensors for valid values",
       "location": {
-        "forward_cm": 3.5,
-        "left_cm": 0,
+        "forward_cm": 5.5,
+        "left_cm": 6,
         "rotation_deg": 0
       },
-      "#location_description": "The location of the sensor, relative to the COW (CenterOfWheels = HalfwayPoint between the wheels)"
+      "#location_description": "The location of the sensor, relative to the COW (CenterOfWheels = HalfwayPoint between the wheels) : around 5 cm forward from center of wheels"
     },
-    "in2": {
+    "in4": {
       "type": "lego-sensor/lego-ev3-color",
-      "#type_description": "The name of the driver used for this color-sensor. See the other sensors for valid values",
+      "#type_description": "The name of the driver used for this color-sensor: self.color_sensor. See the other sensors for valid values",
       "location": {
-        "forward_cm": 5.4,
-        "left_cm": 0,
+        "forward_cm": 6,
+        "left_cm": 5.5,
         "rotation_deg": 0
       },
       "#colors_description": "The values the color-sensor should return when over the specified color. Red, green and blue are required, ambient and reflect only if you use them.",
@@ -50,21 +50,9 @@
       "test_circle_diameter_cm": 0.5,
       "#test_circle_diameter_cm_description": "The diameter of the circle the color-sensor projects onto the floor, in cm. Related to how high you mount your color-sensor."
     },
-    "in3": {
-      "type": "lego-sensor/lego-ev3-touch",
-      "#type_description": "The name of the driver used for this touch-sensor. See the other sensors for valid values",
-      "location": {
-        "forward_cm": 6,
-        "left_cm": 0,
-        "rotation_deg": 0
-      },
-      "#location_description": "The center of the test-area for your touch-sensor. The touch-sensor is modelled as a circle which is pressed when something enters it. The location specifies the center of this circle",
-      "hittest_diameter_cm": 5,
-      "#hittest_diameter_cm_description": "The diameter of the test-area mentioned earlier (#location_description). If you use a horizontal bar then this is the length of that bar"
-    },
-    "in4": {
+    "in2": {
       "type": "lego-sensor/lego-ev3-gyro",
-      "#type_description": "The name of the driver used for this gyro-sensor. See the other sensors for valid values",
+      "#type_description": "The name of the driver used for this gyro-sensor: self.gyro. See the other sensors for valid values",
       "location": {
         "forward_cm": 0,
         "left_cm": 0,
@@ -77,9 +65,9 @@
   },
   "wheels": {
     "#wheels_description": "Information related to the position of wheels and motors. The simulator NEEDS these values even if you dont use odometry!",
-    "wheeldistance_cm": 14,
+    "wheeldistance_cm": 11,
     "#wheeldistance_cm_description": "The distance from wheel to wheel, in cm",
-    "distance_per_tick_cm": 0.02618,
+    "distance_per_tick_cm": 0.05061,
     "#distance_per_tick_cm_description": "The distance one wheel travels forward when the motors turns by 1°, in cm. This also includes gear-trains if present! If your robot moves backwards when turning the motors positively, multiply this by -1",
     "#distance_per_tick_cm_example_3cm_wheeldiameter": 0.02618,
     "#distance_per_tick_cm_example_56mm_wheeldiameter": 0.04887,
