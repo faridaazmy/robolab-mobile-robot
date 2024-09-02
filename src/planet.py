@@ -56,6 +56,8 @@ class Planet:
     def __init__(self):
         """ Initializes the data structure """
         self.paths = {}
+        self.com = None
+        self.target = None
 
 
     # DO NOT EDIT THE METHOD SIGNATURE
@@ -88,6 +90,13 @@ class Planet:
         self.paths[target[0]][target[1]] = (start[0], start[1], weight)     #tripel aus Startpunkt, Startrichtung und Gewicht
 
         #was bei blockiertem Pfad?
+
+    def update_target(self, server_instructions):
+        if server_instructions:
+            self.target = server_instructions.pop(0)
+            return self.target
+        else:
+            print("No more targets in the list")
  
     # DO NOT EDIT THE METHOD SIGNATURE
     def get_paths(self) -> Dict[Node, OutgoingPaths]:
@@ -186,11 +195,12 @@ class Planet:
         
         for node in interesting_nodes:
             path = self.shortest_path((current_x, current_y), (node[0], node[1]))
+            print("Shortest Path: ", path)
 
             if path != None:
 
                 weight = self.path_to_weight(path)
-
+                print("Path Weight: ", weight)
                 if weight < minimum_weight:
                     minimum_weight = weight
                     minimum_path = path

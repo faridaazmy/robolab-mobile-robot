@@ -47,6 +47,7 @@ class Communication:
         self.paths = []
         self.curr_selected_startDirection =0
         self.currpath = []
+        self.unveiled_paths = []
         self.server_instructions = []
         self.targetX = None 
         self.targetY = None
@@ -71,7 +72,7 @@ class Communication:
         :param message: Object
         :return: void
         """
-
+        self.receiving_messages = True
         payload = json.loads(message.payload.decode('utf-8'))
         self.logger.debug(json.dumps(payload, indent=2))
         print("message received")
@@ -125,8 +126,12 @@ class Communication:
                 if payload['type'] == 'path':
                     self.current_x = self.end_x
                     self.current_y = self.end_y
+                    print("Current Updated X:" + str(self.current_x) + "Current Updated Y: " + str(self.current_y))
                     self.orientation = (self.end_direction + 180) % 360
-
+                    self.odo.set_initial_coordinates(self.current_x, self.current_y, self.orientation)
+                if payload['type'] == 'pathUnveiled':
+                    self.unveiled_paths.append(self.currpath)
+                     
             elif payload['type'] == 'pathSelect':
                 """
                     {
@@ -172,7 +177,7 @@ class Communication:
                   successful planet exploration.
                 """
                 # self.PlantModulePtr.NotifyNewInstructionReceivedFromServer(currInstruction)
-                print(payload['type']+': targetX : ' + self.targetX + "\n targetY  : " + self.targetY)
+                print(payload['type']+': targetX : ' + str(self.targetX )+ "\n targetY  : " + str(self.targetY))
 
             elif payload['type'] == 'done':
                 """
@@ -200,6 +205,15 @@ class Communication:
                 """
                 message = payload['payload']['message']
                 print(payload['type']+':jsonPayload : ' +  message)
+
+    def wait_for_messages(self): 
+        if self.sent_message:
+            t = time.time()
+            while (time.time() - t) < 3:
+                if self.receiving_messages:
+                    t = time.time(); self.receiving_messages = False 
+                    time.sleep(0.1)
+            
                 
     def connect_to_server(self):
             print("Connect_to_server")
@@ -233,6 +247,7 @@ class Communication:
         :param message: Object
         :return: void
         """
+        self.sent_message = True 
         self.logger.debug('Send to: ' + topic)
         self.logger.debug(json.dumps(message, indent=2))
 
@@ -316,7 +331,6 @@ class Communication:
 
     def current_path(self, start_x, start_y, start_orientation, end_x, end_y, end_orientation, path_status):
         #TODO: MIT self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight FLEXIBEL MACHEN
-        end_orientation = (end_orientation + 180) % 360
         path = {
                 "from": "client",
                 "type": "path",

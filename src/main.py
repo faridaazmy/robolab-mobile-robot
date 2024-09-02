@@ -45,7 +45,6 @@ def run():
     # ADD YOUR OWN IMPLEMENTATION HEREAFTER.
     #Tiefensuche
     print("Application Started")
-    # logger.log(logging.NFO,"Application Started")
     odo = Odometry()
     move = Movement()
     planet = Planet()
@@ -60,6 +59,7 @@ def run():
     com.odo = odo 
     
     interesting_nodes = []
+
     # Pfad als Tupel (node, direction speichern)
     move.color_calibriation()                  #Farben kalibrieren
 
@@ -79,29 +79,41 @@ def run():
     #dfs(start_node, set())
     next_direction = None
 
+    first_node = True
+
+    explored_nodes = []
 
     while True:
-        for path in move.search_for_paths():
-            ((com.orientation + path + 180) % 360)
-            direction = (com.orientation + path) % 360
-            print("Interesting nodes empty")
-            if direction == 0:
-                direction = Direction.NORTH
-            elif direction == 90: 
-                direction = Direction.EAST
-            elif direction == 180:
-                direction = Direction.SOUTH
-            elif direction == 270:
-                direction = Direction.WEST
-            print("after if case")
-            
-            interesting_nodes.append((com.current_x, com.current_y, direction))     
-           
+        if (com.current_x, com.current_y) not in explored_nodes:
+            for path in move.search_for_paths():
+                #((com.orientation + path + 180) % 360)
+                direction = (com.orientation + path) % 360    #eventuell 180 weg
+                print("Direction for interesting nodes: " ,direction)           
+                interesting_nodes.append((com.current_x, com.current_y, Direction(direction)))
+                explored_nodes.append((com.current_x, com.current_y))
+                print(explored_nodes)
 
+                if ((com.current_x, com.current_y), None) in interesting_nodes:
+                    interesting_nodes.remove(((com.current_x, com.current_y), None))
+
+        """
+        interesting_nodes_temp = []
+        print("Planet paths: ", planet.get_paths())
         for node in interesting_nodes:
-            if node[2] in planet.get_paths().get((node[0], node[1]), []):
-                interesting_nodes.remove(node)
+            if node[2] not in planet.get_paths().get((node[0], node[1]), []):
+                interesting_nodes_temp.append(node)
+                
+            else: 
+                print("Node removed: ", node)
+
+        interesting_nodes = interesting_nodes_temp
+        """
         print(interesting_nodes)
+
+        if first_node == True:
+            node_ = (com.current_x, com.current_y, (com.orientation +180) %360)
+            interesting_nodes.remove(node_)
+            first_node = False
 
         if com.targetX and com.targetY:
             print("Starting exploration")
@@ -109,10 +121,12 @@ def run():
 
             if path_to_target == None:
                 next_direction = planet.explore(interesting_nodes, com.current_x, com.current_y)    
+                print("Next Direction:", next_direction)
                 if next_direction == None:           #self
                     com.exploration_completed()  #self
                     break
             elif path_to_target == []:
+
                 #target_reached
                 com.target_reached()
                 break
@@ -122,29 +136,53 @@ def run():
         else:
             print("Starting exploration")
             next_direction = planet.explore(interesting_nodes, com.current_x, com.current_y)
+            print("Next Direction:", next_direction)
+
             if next_direction == None:               #self
                 com.exploration_completed()      #self
                 break
         
         print("select new path")
-    
-        time.sleep(5)
             
         com.path_select(com.current_x, com.current_y, next_direction)
-        time.sleep(5)
+        com.wait_for_messages()
+        odo.set_initial_coordinates(com.current_x, com.current_y, com.selected_startDirection)
+        print("Direction to drive: ", com.selected_startDirection)
         print ("turn to new angle")
         move.turn_to_angle((com.selected_startDirection - com.orientation) % 360)
         move.follow_line()           #oder follow_line()
+    
+        if odo.send_mothership_coordinates() == True:
+            for path in com.unveiled_paths:
+                
+                #fügt ersten knoten mit direction none hinzu
+                if path[0][0] not in explored_nodes:
+                    interesting_nodes.append(tuple(path[0][0], None))
+
+                #fügt zweiten knoten mit direction none hinzu
+                if path[1][0] not in explored_nodes:
+                    interesting_nodes.append(tuple(path[1][0], None))
+
+                #falls erster teil des pfades in interesting nodes... entfernen
+                if path[0] in interesting_nodes:
+                    interesting_nodes.remove(path[0])
+                #falls zweiter teil in interesting nodes... entfernen
+                if path[1] in interesting_nodes:
+                    interesting_nodes.remove(path[1])
+
+
+        time.sleep(3)
         """
         if move.stop_on_vertex() == True:   #oder follow line
             #odo.send_mothership_coordinates()
-            time.sleep(5)
+            time.sleep(3)
             com.current_path(com.current_x, com.current_y, com.orientation, com.current_x, com.current_y, com.orientation, "free")
         """
         if move.turn_when_obstacle() == True:
             if move.stop_on_vertex() == True:
                 com.current_path(com.current_x, com.current_y, com.selected_startDirection, com.current_x, com.current_y, (com.selected_startDirection + 180) % 360, 'blocked')
-                time.sleep(5)
+                com.wait_for_messages()
+
         """
 
 
