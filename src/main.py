@@ -146,6 +146,7 @@ def run():
             
         com.path_select(com.current_x, com.current_y, next_direction)
         com.wait_for_messages()
+        odo.update_viewingangle(com.selected_startDirection)
         odo.set_initial_coordinates(com.current_x, com.current_y, com.selected_startDirection)
         print("Direction to drive: ", com.selected_startDirection)
         print ("turn to new angle")
