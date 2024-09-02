@@ -3,17 +3,17 @@
     "#inputs_description": "Color sensor is connected to in4, Ultrasonic Sensor is connected to in3, Gyro Sensor is connected to in2 ",
     "in3": {
       "type": "lego-sensor/lego-ev3-us",
-      "#type_description": "The name of the driver used for this ultrasonic-sensor: self.sensor_ultra. See the other sensors for valid values",
+      "#type_description": "The name of the driver used for this ultrasonic-sensor. See the other sensors for valid values",
       "location": {
         "forward_cm": 5.5,
         "left_cm": 6,
         "rotation_deg": 0
       },
-      "#location_description": "The location of the sensor, relative to the COW (CenterOfWheels = HalfwayPoint between the wheels) : around 5 cm forward from center of wheels"
+      "#location_description": "The location of the sensor, relative to the COW (CenterOfWheels = HalfwayPoint between the wheels)"
     },
     "in4": {
       "type": "lego-sensor/lego-ev3-color",
-      "#type_description": "The name of the driver used for this color-sensor: self.color_sensor. See the other sensors for valid values",
+      "#type_description": "The name of the driver used for this color-sensor. See the other sensors for valid values",
       "location": {
         "forward_cm": 6,
         "left_cm": 5.5,
@@ -52,7 +52,7 @@
     },
     "in2": {
       "type": "lego-sensor/lego-ev3-gyro",
-      "#type_description": "The name of the driver used for this gyro-sensor: self.gyro. See the other sensors for valid values",
+      "#type_description": "The name of the driver used for this gyro-sensor. See the other sensors for valid values",
       "location": {
         "forward_cm": 0,
         "left_cm": 0,
