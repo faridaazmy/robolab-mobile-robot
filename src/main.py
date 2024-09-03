@@ -84,17 +84,10 @@ def run():
     explored_nodes = []
 
     while True:
-        if (com.current_x, com.current_y) not in explored_nodes:
-            for path in move.search_for_paths():
-                #((com.orientation + path + 180) % 360)
-                direction = (com.orientation + path) % 360    #eventuell 180 weg
-                print("Direction for interesting nodes: " ,direction)           
-                interesting_nodes.append((com.current_x, com.current_y, Direction(direction)))
-                explored_nodes.append((com.current_x, com.current_y))
-                print(explored_nodes)
-
-                if ((com.current_x, com.current_y), None) in interesting_nodes:
-                    interesting_nodes.remove(((com.current_x, com.current_y), None))
+        print("in Loop")
+        print(interesting_nodes)
+        print(planet.get_paths())
+        
 
         """
         interesting_nodes_temp = []
@@ -111,9 +104,40 @@ def run():
         print(interesting_nodes)
 
         if first_node == True:
-            node_ = (com.current_x, com.current_y, (com.orientation +180) %360)
+            if (com.current_x, com.current_y) not in explored_nodes:
+                for path in move.search_for_paths():
+                    #((com.orientation + path + 180) % 360)
+                    direction = (com.orientation + path) % 360    #eventuell 180 weg
+                    print("Direction for interesting nodes: " ,direction)    
+                       
+                    interesting_nodes.append(((com.current_x, com.current_y), Direction(direction)))
+                    print("Append Interesting Node", (com.current_x, com.current_y, Direction(direction)))
+                    explored_nodes.append((com.current_x, com.current_y))
+                    print(explored_nodes)
+
+            node_ = ((com.current_x, com.current_y), (com.orientation +180) %360)
             interesting_nodes.remove(node_)
+            print("Remove interesting Node", node_)
             first_node = False
+        
+                   
+        else:
+            if (com.current_x, com.current_y) not in explored_nodes:
+                for path in move.search_for_paths():
+                    #((com.orientation + path + 180) % 360)
+                    direction = (com.orientation + path) % 360    #eventuell 180 weg
+                    print("Direction for interesting nodes: " ,direction)    
+                    if Direction(direction) not in planet.get_paths()[(com.current_x, com.current_y)]:   
+                        interesting_nodes.append(((com.current_x, com.current_y), Direction(direction)))
+                        print("Append Interesting Node", (com.current_x, com.current_y, Direction(direction)))
+                    if (com.current_x, com.current_y) not in explored_nodes:
+                        explored_nodes.append((com.current_x, com.current_y))
+                    print(explored_nodes)
+
+                    if ((com.current_x, com.current_y), None) in interesting_nodes:
+                        interesting_nodes.remove(((com.current_x, com.current_y), None))
+            else:
+                move.drive_forward()
 
         if com.targetX and com.targetY:
             print("Starting exploration")
@@ -152,26 +176,30 @@ def run():
         print ("turn to new angle")
         move.turn_to_angle((com.selected_startDirection - com.orientation) % 360)
         move.follow_line()           #oder follow_line()
-    
-        if odo.send_mothership_coordinates() == True:
-            for path in com.unveiled_paths:
-                
-                #fügt ersten knoten mit direction none hinzu
-                if path[0][0] not in explored_nodes:
-                    interesting_nodes.append(tuple(path[0][0], None))
+        
+        for path in com.paths:
+            
+            #fügt ersten knoten mit direction none hinzu
+            if path[0][0] not in explored_nodes and (path[0][0], None) not in interesting_nodes:
+                interesting_nodes.append((path[0][0], None))
+                print("Append Interesting Node", (path[0][0], None))
 
-                #fügt zweiten knoten mit direction none hinzu
-                if path[1][0] not in explored_nodes:
-                    interesting_nodes.append(tuple(path[1][0], None))
+            #fügt zweiten knoten mit direction none hinzu
+            if path[1][0] not in explored_nodes and (path[1][0], None) not in interesting_nodes:
+                interesting_nodes.append((path[1][0], None))
+                print("Append Interesting Node", (path[1][0], None))
 
-                #falls erster teil des pfades in interesting nodes... entfernen
-                if path[0] in interesting_nodes:
-                    interesting_nodes.remove(path[0])
-                #falls zweiter teil in interesting nodes... entfernen
-                if path[1] in interesting_nodes:
-                    interesting_nodes.remove(path[1])
+            #falls erster teil des pfades in interesting nodes... entfernen
+            print(path)
+            if path[0] in interesting_nodes:
+                interesting_nodes.remove(path[0])
+                print("Remove interesting node", path[0])
+            #falls zweiter teil in interesting nodes... entfernen
+            if path[1] in interesting_nodes:
+                interesting_nodes.remove(path[1])
+                print("Remove interesting node", path[1])
 
-
+        com.paths = []
         time.sleep(3)
         """
         if move.stop_on_vertex() == True:   #oder follow line

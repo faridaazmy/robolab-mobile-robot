@@ -194,7 +194,7 @@ class Planet:
         minimum_weight = float('inf')
         
         for node in interesting_nodes:
-            path = self.shortest_path((current_x, current_y), (node[0], node[1]))
+            path = self.shortest_path((current_x, current_y), node[0])
             print("Shortest Path: ", path)
 
             if path != None:
@@ -211,8 +211,8 @@ class Planet:
         elif minimum_path == []:
             
             for node in interesting_nodes:
-                if node[0] == current_x and node[1] == current_y:
-                    return node[2]              
+                if node[0] == (current_x, current_y):
+                    return node[1]              
 
         else:
             return minimum_path[0][1]           

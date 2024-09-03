@@ -117,12 +117,9 @@ class Communication:
                 self.end_direction = payload['payload']['endDirection']
                 self.path_status = payload['payload']['pathStatus']
                 self.path_weight = payload['payload']['pathWeight']
-                self.currpath = [self.start_x, self.start_y, self.start_direction, self.end_x, self.end_y, self.end_direction, self.path_status, self.path_weight]
+                self.currpath = [((self.start_x, self.start_y), self.start_direction), ((self.end_x, self.end_y), self.end_direction), self.path_status, self.path_weight]
                 self.paths.append(self.currpath)
                 self.planet.add_path(((self.start_x, self.start_y) , self.start_direction), ((self.end_x, self.end_y), self.end_direction), self.path_weight)
-                print(payload['type'] +': Xs: ' + str(self.currpath[0]) + '\nYs' + str(self.currpath[1]) + '\nDs: ' + str(self.currpath[2])
-                      + '\nXe: ' + str(self.currpath[3]) + '\nYe: ' + str(self.currpath[4]) + '\nDe: ' + str(self.currpath[5])
-                      + '\nPfadstatus: ' + str(self.currpath[6]) + '\n Pfadgewicht: ' + str(self.currpath[7]))
                 if payload['type'] == 'path':
                     self.current_x = self.end_x
                     self.current_y = self.end_y

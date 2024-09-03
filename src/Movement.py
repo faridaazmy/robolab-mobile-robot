@@ -103,6 +103,10 @@ class Movement:
     
     #def get_color(self):
         #return self.calibrations
+    def drive_forward(self):
+        self.motor_left.run_forever(speed_sp=105)
+        self.motor_right.run_forever(speed_sp=105)
+        time.sleep(1)
 
 
 
