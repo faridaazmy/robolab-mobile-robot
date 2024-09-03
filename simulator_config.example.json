@@ -47,7 +47,7 @@
           "reflect": 10
         }
       },
-      "test_circle_diameter_cm": 0.5,
+      "test_circle_diameter_cm": 1.3,
       "#test_circle_diameter_cm_description": "The diameter of the circle the color-sensor projects onto the floor, in cm. Related to how high you mount your color-sensor."
     },
     "in2": {
@@ -72,24 +72,24 @@
     "#distance_per_tick_cm_example_3cm_wheeldiameter": 0.02618,
     "#distance_per_tick_cm_example_56mm_wheeldiameter": 0.04887,
     "left": {
-      "type": "tacho-motor",
+      "type": "LargeMotor",
       "#type_description": "The internal driver-name used for the motor - DO NOT change unless you know what you're doing!",
-      "port": "outB",
+      "port": "outD",
       "#port_description": "The port this motor is connected to (outA, outB, outC, outD)",
       "polarity_inverted": false,
       "#polarity_inverted_description": "If your program uses motors with inverted polarity (most dont), set this to true"
     },
     "right": {
       "#description": "see left",
-      "type": "tacho-motor",
-      "port": "outD",
+      "type": "LargeMotor",
+      "port": "outA",
       "polarity_inverted": false
     }
   },
   "weight_kg": 0.5,
   "#weight_kg_description": "A rough estimate, might be used in the future to improve acceleration simulation. Currently not used.",
   "startup_sequence": [
-    "MOVEOVER: RED  #Moves the color-sensor over a red node",
+    "MOVEOVER: RED,  #Moves the color-sensor over a red node",
     "SLEEP: 5  #Waits 5 seconds",
     "MOVEOVER: BLUE  #Moves the color-sensor over a blue node",
     "PUSH: ENTER  #Pushes the 'ENTER' button on the robot down",
